@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>GuimaRares Admin</title>
+<style>
+/* Working screen for the shop owner: charcoal and gold like the shop, tabs on top, one table per job. */
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --fg:#1d1b18; --muted:#6b665e; --line:#dedad2; --field:#fbfaf8;
+  --accent:#9a7420; --accent-fg:#ffffff; --warn-bg:#fbf1d8; --warn-fg:#6b4d05; --ok:#2f6b3a; --bad:#a8321f; --bad-bg:#f8e1dc;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14130f; --panel:#1d1c17; --fg:#ece8df; --muted:#a29b8c; --line:#37342b; --field:#17160f;
+  --accent:#d9ad4d; --accent-fg:#1a1608; --warn-bg:#3a2f12; --warn-fg:#f0d78f; --ok:#7fc58b; --bad:#f08a76; --bad-bg:#3d1f19; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);padding-block:22px 60px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1100px;margin:0 auto;display:grid;gap:16px}
+header.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+h1{font-size:1.4rem;line-height:1.2;margin:0}
+h2{font-size:1.05rem;margin:0}
+.who{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:.9rem;min-width:0}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;min-width:0}
+.center{max-width:460px;margin:8vh auto 0;text-align:center}
+.lead{color:var(--muted);margin:0}
+button{font:600 .9rem var(--body);border-radius:6px;padding:8px 13px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,[role=tab]:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],input[type=number],input[type=search]{background:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;min-width:0;width:100%}
+input[type=number]{width:84px;text-align:right}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
+label{color:var(--muted);font-size:.9rem}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+[role=tab]{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;color:var(--muted);font-weight:600;white-space:nowrap}
+[role=tab][aria-selected=true]{color:var(--fg);border-bottom-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grow{flex:1 1 220px;min-width:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:900px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--field);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+tr.dirty td{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+tr.off td{opacity:.55}
+.thumb{width:34px;height:47px;object-fit:cover;border-radius:3px;background:var(--line);display:block}
+.msg{border-radius:6px;padding:9px 12px;font-size:.92rem}
+.msg.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.msg ul{margin:4px 0 0;padding-left:18px}
+.muted{color:var(--muted)}
+.up{color:var(--ok)} .down{color:var(--bad)}
+.drop{border:1.5px dashed var(--line);border-radius:8px;padding:24px 14px;text-align:center;background:var(--field);cursor:pointer;display:block}
+.drop.over{border-color:var(--accent)}
+.drop strong{display:block}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.pager{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+small.sub{display:block;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>GuimaRares &amp; Holos Admin</h1>
+    <div class="who" id="who" hidden><span id="whoEmail"></span><button type="button" id="signOut">Sign out</button></div>
+  </header>
+
+  <section class="card center" id="vLoading"><p class="lead">Loading...</p></section>
+
+  <section class="card center" id="vOut" hidden>
+    <h2>Admin sign in</h2>
+    <p class="lead">Sign in with the Google account that is on your admin list.</p>
+    <div class="row" style="justify-content:center"><button type="button" class="primary" id="signIn">Sign in with Google</button></div>
+    <div class="msg bad" id="authErr" hidden></div>
+  </section>
+
+  <section class="card center" id="vDenied" hidden>
+    <h2>No access</h2>
+    <p class="lead" id="deniedText">This Google account is not on the admin list.</p>
+    <div class="row" style="justify-content:center"><button type="button" id="signOut2">Sign out</button></div>
+  </section>
+
+  <div id="vApp" hidden style="display:grid;gap:16px">
+    <div class="tabs" role="tablist" aria-label="Admin sections">
+      <button role="tab" id="tabImport" aria-selected="true" aria-controls="pImport" type="button">Import cards</button>
+      <button role="tab" id="tabInv" aria-selected="false" aria-controls="pInv" type="button" tabindex="-1">Inventory</button>
+      <button role="tab" id="tabPrices" aria-selected="false" aria-controls="pPrices" type="button" tabindex="-1">Market prices</button>
+    </div>
+
+    <!-- IMPORT -->
+    <section class="card" id="pImport" role="tabpanel" aria-labelledby="tabImport">
+      <h2>Import a CardUploader batch</h2>
+      <p class="lead">In CardUploader: Previous Batches, List / Export, Export CSV, Export Shopify. Drop that file here. Cards you already have get more quantity. New cards are added.</p>
+      <label class="drop" id="drop" tabindex="0" for="file"><strong>Drop the Shopify products CSV here, or tap to choose it</strong><span class="muted" id="fname">No file chosen</span></label>
+      <input type="file" id="file" accept=".csv,text/csv">
+      <div class="msg bad" id="impErr" hidden></div>
+      <div id="impReview" hidden style="display:grid;gap:12px">
+        <p class="muted" id="impSum" style="margin:0"></p>
+        <div class="msg warn" id="impWarn" hidden></div>
+        <div class="row">
+          <label for="allPrice">Set every price to $</label>
+          <input type="number" id="allPrice" min="0.01" step="0.01" placeholder="2.50">
+          <button type="button" id="applyAll">Apply to all</button>
+        </div>
+        <div class="row"><input type="checkbox" id="updPrice" checked><label for="updPrice">Also update the price of cards that are already in my shop</label></div>
+        <div class="tablewrap"><table style="min-width:640px">
+          <thead><tr><th></th><th>Card</th><th>Set</th><th>Number</th><th>Condition</th><th class="num">Qty</th><th class="num">Price ($)</th></tr></thead>
+          <tbody id="impRows"></tbody></table></div>
+        <div class="row"><button type="button" class="primary" id="doImport">Import</button><span class="muted" id="impNote">Importing the same file twice adds the quantities twice.</span></div>
+      </div>
+      <div class="msg ok" id="impDone" hidden></div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section class="card" id="pInv" role="tabpanel" aria-labelledby="tabInv" hidden>
+      <div class="row">
+        <div class="grow"><input type="search" id="q" placeholder="Search name, set or card number" aria-label="Search products"></div>
+        <button type="button" id="reloadInv">Refresh</button>
+      </div>
+      <div class="msg bad" id="invErr" hidden></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th></th><th style="min-width:170px">Name</th><th style="min-width:120px">Set</th><th style="min-width:80px">Number</th><th style="min-width:110px">Condition</th><th class="num">Qty</th><th class="num">Price ($)</th><th class="num">Market</th><th>Listed</th><th></th></tr></thead>
+        <tbody id="invRows"></tbody></table></div>
+      <div class="pager"><span class="muted" id="invCount"></span><span class="row"><button type="button" id="prevInv">Previous</button><button type="button" id="nextInv">Next</button></span></div>
+      <p class="muted" style="margin:0">Unticking Listed hides a card from the shop without deleting it. Changes are saved per row with the Save button.</p>
+    </section>
+
+    <!-- PRICES -->
+    <section class="card" id="pPrices" role="tabpanel" aria-labelledby="tabPrices" hidden>
+      <h2>Set prices from market</h2>
+      <p class="lead">Market prices come from the price updater. Pick cards, choose a rule, check the new prices, then apply.</p>
+      <div class="row">
+        <label for="rulePct">Charge</label><input type="number" id="rulePct" value="95" min="10" max="300" step="1" style="width:70px"><label for="rulePct">% of market</label>
+        <label for="ruleStep">round to $</label><input type="number" id="ruleStep" value="0.05" min="0.01" max="5" step="0.01" style="width:78px">
+        <label for="ruleMin">minimum $</label><input type="number" id="ruleMin" value="0.25" min="0.01" step="0.01" style="width:78px">
+      </div>
+      <div class="msg bad" id="prErr" hidden></div>
+      <div class="tablewrap"><table style="min-width:720px">
+        <thead><tr><th><input type="checkbox" id="prAll" aria-label="Select all"></th><th>Card</th><th>Set</th><th class="num">Your price</th><th class="num">Market</th><th class="num">Difference</th><th class="num">New price</th></tr></thead>
+        <tbody id="prRows"></tbody></table></div>
+      <div class="pager"><span class="muted" id="prCount"></span><span class="row"><button type="button" id="prevPr">Previous</button><button type="button" id="nextPr">Next</button></span></div>
+      <div class="row"><button type="button" class="primary" id="applyRule" disabled>Apply to selected</button><span class="muted" id="prSel"></span></div>
+      <div class="msg ok" id="prDone" hidden></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+  // Public values only (the same ones the shop uses). Security is enforced inside the database.
+  var ACCOUNTS={url:"https://xomlgfmasifubkwytmzx.supabase.co",anonKey:"sb_publishable_-VpeB8_4xIzIw77Oot4JaQ_ZUI5mozr"};
+
+  var $=function(id){return document.getElementById(id)};
+  var sb=null,PAGE=50;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function show(v){["vLoading","vOut","vDenied"].forEach(function(id){$(id).hidden=id!==v});$("vApp").hidden=v!=="vApp";$("who").hidden=v!=="vApp"&&v!=="vDenied"}
+  function money(n){return n==null?"":Number(n).toFixed(2)}
+  function flash(el,text){el.textContent=text;el.hidden=false}
+
+  // ---------- Supabase ----------
+  function loadSb(){
+    return new Promise(function(res,rej){
+      var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4";
+      s.onload=function(){try{res(window.supabase.createClient(ACCOUNTS.url,ACCOUNTS.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}))}catch(e){rej(e)}};
+      s.onerror=function(){rej(new Error("Could not load the sign-in library. Check your connection and reload."))};
+      document.head.appendChild(s);
+    });
+  }
+  function rpc(name,args){
+    return sb.rpc(name,args||{}).then(function(r){
+      if(r.error)throw new Error(r.error.message||"Something went wrong.");
+      return r.data;
+    });
+  }
+  var checking=false;
+  function afterAuth(session){
+    if(!session){show("vOut");return}
+    if(checking)return;checking=true;
+    $("whoEmail").textContent=(session.user&&session.user.email)||"";
+    rpc("is_admin").then(function(ok){
+      if(ok){show("vApp");if(!invLoaded){invLoaded=true;loadInv()}}
+      else{$("deniedText").textContent="Signed in as "+((session.user&&session.user.email)||"this account")+", which is not on the admin list. If this is your account, add it in Supabase (see the setup guide).";show("vDenied")}
+    }).catch(function(e){$("deniedText").textContent="Could not check admin access: "+e.message;show("vDenied")})
+      .then(function(){checking=false});
+  }
+  var invLoaded=false;
+  function signOut(){sb.auth.signOut().then(function(){invLoaded=false;show("vOut")})}
+  $("signOut").onclick=signOut;$("signOut2").onclick=signOut;
+  $("signIn").onclick=function(){
+    $("authErr").hidden=true;
+    sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}).then(function(r){
+      if(r.error)flash($("authErr"),r.error.message);
+    });
+  };
+
+  // ---------- Tabs ----------
+  var TABS=[["tabImport","pImport"],["tabInv","pInv"],["tabPrices","pPrices"]];
+  function pick(id){
+    TABS.forEach(function(t){var on=t[0]===id;$(t[0]).setAttribute("aria-selected",on);$(t[0]).tabIndex=on?0:-1;$(t[1]).hidden=!on});
+    if(id==="tabPrices")loadPr();
+    if(id==="tabInv"&&invLoaded)loadInv();
+  }
+  TABS.forEach(function(t,i){
+    $(t[0]).onclick=function(){pick(t[0])};
+    $(t[0]).onkeydown=function(e){
+      var n=e.key==="ArrowRight"?i+1:e.key==="ArrowLeft"?i-1:-1;
+      if(n>=0&&n<TABS.length){pick(TABS[n][0]);$(TABS[n][0]).focus()}
+    };
+  });
+
+  // ---------- Inventory ----------
+  var inv={rows:[],total:0,offset:0,q:""},timer=null;
+  var FIELDS=["name","set_name","card_number","condition","qty","price","active"];
+  function loadInv(){
+    $("invErr").hidden=true;
+    rpc("admin_products",{p_search:inv.q,p_limit:PAGE,p_offset:inv.offset,p_only_market:false}).then(function(d){
+      inv.rows=d.rows;inv.total=d.total;renderInv();
+    }).catch(function(e){flash($("invErr"),e.message)});
+  }
+  function renderInv(){
+    $("invRows").innerHTML=inv.rows.length?inv.rows.map(function(r,i){
+      var diff=r.market_price>0?((r.price-r.market_price)/r.market_price*100):null;
+      return '<tr data-i="'+i+'" class="'+(r.active?"":"off")+'">'+
+        '<td>'+(r.image_url&&/^https:\/\//.test(r.image_url)?'<img class="thumb" loading="lazy" alt="" src="'+esc(r.image_url)+'">':'<div class="thumb"></div>')+'</td>'+
+        '<td><input type="text" data-f="name" value="'+esc(r.name)+'" aria-label="Name"><small class="sub">'+esc(r.game)+' / '+esc(r.section)+'</small></td>'+
+        '<td><input type="text" data-f="set_name" value="'+esc(r.set_name)+'" aria-label="Set"></td>'+
+        '<td><input type="text" data-f="card_number" value="'+esc(r.card_number)+'" aria-label="Card number"></td>'+
+        '<td><input type="text" data-f="condition" value="'+esc(r.condition)+'" aria-label="Condition"></td>'+
+        '<td class="num"><input type="number" data-f="qty" min="0" step="1" value="'+r.qty+'" aria-label="Quantity"></td>'+
+        '<td class="num"><input type="number" data-f="price" min="0.01" step="0.01" value="'+money(r.price)+'" aria-label="Price"></td>'+
+        '<td class="num">'+(r.market_price>0?'$'+money(r.market_price)+'<small class="sub '+(diff>0?'up':'down')+'">'+(diff>0?'+':'')+diff.toFixed(0)+'%</small>':'<span class="muted" title="'+esc(r.market_note||"")+'">'+(r.market_note?"?":"-")+'</span>')+'</td>'+
+        '<td><input type="checkbox" data-f="active"'+(r.active?" checked":"")+' aria-label="Listed in shop"></td>'+
+        '<td><span class="row" style="flex-wrap:nowrap"><button type="button" class="primary" data-act="save" disabled>Save</button><button type="button" class="danger" data-act="del">Delete</button></span></td></tr>';
+    }).join(""):'<tr><td colspan="10" class="muted" style="padding:18px">No products found.</td></tr>';
+    var from=inv.total?inv.offset+1:0,to=Math.min(inv.offset+PAGE,inv.total);
+    $("invCount").textContent=inv.total?("Showing "+from+" to "+to+" of "+inv.total):"";
+    $("prevInv").disabled=inv.offset===0;$("nextInv").disabled=inv.offset+PAGE>=inv.total;
+  }
+  function rowPatch(tr){
+    var r=inv.rows[+tr.dataset.i],p={};
+    FIELDS.forEach(function(f){
+      var el=tr.querySelector('[data-f="'+f+'"]'),v;
+      if(f==="active")v=el.checked;
+      else if(f==="qty")v=parseInt(el.value,10);
+      else if(f==="price")v=parseFloat(el.value);
+      else v=el.value.trim();
+      var old=r[f];
+      if(f==="price"){if(Math.abs(v-Number(old))>0.0001)p[f]=v}
+      else if(f==="qty"){if(v!==old)p[f]=v}
+      else if(f==="active"){if(v!==old)p[f]=v}
+      else if(v!==(old==null?"":old))p[f]=v;
+    });
+    return p;
+  }
+  $("invRows").addEventListener("input",function(e){
+    var tr=e.target.closest("tr");if(!tr||!tr.dataset.i)return;
+    var dirty=Object.keys(rowPatch(tr)).length>0;
+    tr.classList.toggle("dirty",dirty);tr.querySelector('[data-act="save"]').disabled=!dirty;
+    if(e.target.dataset.f==="active")tr.classList.toggle("off",!e.target.checked);
+  });
+  var pendingDel=null;
+  $("invRows").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-act]");if(!b)return;
+    var tr=b.closest("tr"),r=inv.rows[+tr.dataset.i];
+    if(b.dataset.act==="save"){
+      var p=rowPatch(tr);b.disabled=true;$("invErr").hidden=true;
+      if("price" in p&&!(p.price>0)){flash($("invErr"),"Enter a price above 0.");b.disabled=false;return}
+      if("qty" in p&&!(p.qty>=0)){flash($("invErr"),"Enter a quantity of 0 or more.");b.disabled=false;return}
+      rpc("admin_update_product",{p_sku:r.sku,p_patch:p}).then(function(){
+        Object.keys(p).forEach(function(k){r[k]=p[k]===""?null:p[k]});
+        tr.classList.remove("dirty");b.textContent="Saved";setTimeout(function(){b.textContent="Save"},1200);
+      }).catch(function(err){flash($("invErr"),r.name+": "+err.message);b.disabled=false});
+    }else if(b.dataset.act==="del"){
+      if(pendingDel!==r.sku){
+        pendingDel=r.sku;b.textContent="Really delete?";
+        setTimeout(function(){if(pendingDel===r.sku){pendingDel=null;b.textContent="Delete"}},4000);return;
+      }
+      pendingDel=null;
+      rpc("admin_delete_product",{p_sku:r.sku}).then(function(){loadInv()}).catch(function(err){flash($("invErr"),err.message)});
+    }
+  });
+  $("q").addEventListener("input",function(){clearTimeout(timer);var v=this.value;timer=setTimeout(function(){inv.q=v;inv.offset=0;loadInv()},300)});
+  $("reloadInv").onclick=loadInv;
+  $("prevInv").onclick=function(){inv.offset=Math.max(0,inv.offset-PAGE);loadInv()};
+  $("nextInv").onclick=function(){inv.offset+=PAGE;loadInv()};
+
+  // ---------- Market prices ----------
+  var pr={rows:[],total:0,offset:0,sel:{}};
+  function newPrice(m){
+    var pct=parseFloat($("rulePct").value),step=parseFloat($("ruleStep").value),min=parseFloat($("ruleMin").value);
+    if(!(pct>=10&&pct<=300&&step>=0.01&&step<=5&&min>=0.01))return null;
+    var v=Math.round((m*pct/100)/step+1e-9)*step;
+    return Math.round(Math.min(99999,Math.max(min,v))*100)/100;
+  }
+  function loadPr(){
+    $("prErr").hidden=true;$("prDone").hidden=true;
+    rpc("admin_products",{p_search:"",p_limit:PAGE,p_offset:pr.offset,p_only_market:true}).then(function(d){pr.rows=d.rows;pr.total=d.total;renderPr()})
+      .catch(function(e){flash($("prErr"),e.message)});
+  }
+  function renderPr(){
+    $("prRows").innerHTML=pr.rows.length?pr.rows.map(function(r,i){
+      var np=newPrice(r.market_price),diff=(r.price-r.market_price)/r.market_price*100,ch=np!=null&&Math.abs(np-r.price)>0.004;
+      return '<tr><td><input type="checkbox" data-i="'+i+'"'+(pr.sel[r.sku]?" checked":"")+' aria-label="Select '+esc(r.name)+'"></td>'+
+        '<td>'+esc(r.name)+'<small class="sub">'+esc(r.condition)+'</small></td><td>'+esc(r.set_name)+' '+esc(r.card_number)+'</td>'+
+        '<td class="num">$'+money(r.price)+'</td><td class="num">$'+money(r.market_price)+'</td>'+
+        '<td class="num '+(diff>0?"up":"down")+'">'+(diff>0?"+":"")+diff.toFixed(0)+'%</td>'+
+        '<td class="num">'+(np==null?"-":(ch?"<b>$"+money(np)+"</b>":'<span class="muted">$'+money(np)+"</span>"))+'</td></tr>';
+    }).join(""):'<tr><td colspan="7" class="muted" style="padding:18px">No cards have a market price yet. The price updater fills this in (see the setup guide).</td></tr>';
+    var from=pr.total?pr.offset+1:0,to=Math.min(pr.offset+PAGE,pr.total);
+    $("prCount").textContent=pr.total?("Showing "+from+" to "+to+" of "+pr.total+" cards with a market price"):"";
+    $("prevPr").disabled=pr.offset===0;$("nextPr").disabled=pr.offset+PAGE>=pr.total;
+    selCount();
+  }
+  function selCount(){var n=Object.keys(pr.sel).filter(function(k){return pr.sel[k]}).length;$("prSel").textContent=n?n+" selected":"";$("applyRule").disabled=!n}
+  $("prRows").addEventListener("change",function(e){var i=e.target.dataset.i;if(i==null)return;pr.sel[pr.rows[+i].sku]=e.target.checked;selCount()});
+  $("prAll").addEventListener("change",function(){var on=this.checked;pr.rows.forEach(function(r){pr.sel[r.sku]=on});renderPr()});
+  ["rulePct","ruleStep","ruleMin"].forEach(function(id){$(id).addEventListener("input",renderPr)});
+  $("prevPr").onclick=function(){pr.offset=Math.max(0,pr.offset-PAGE);loadPr()};
+  $("nextPr").onclick=function(){pr.offset+=PAGE;loadPr()};
+  $("applyRule").onclick=function(){
+    var skus=Object.keys(pr.sel).filter(function(k){return pr.sel[k]});if(!skus.length)return;
+    this.disabled=true;$("prErr").hidden=true;
+    rpc("admin_apply_market_rule",{p_skus:skus,p_percent:parseFloat($("rulePct").value),p_step:parseFloat($("ruleStep").value),p_min:parseFloat($("ruleMin").value)})
+      .then(function(d){pr.sel={};$("prAll").checked=false;loadPr();flash($("prDone"),"Updated "+d.changed+" price"+(d.changed===1?"":"s")+".");})
+      .catch(function(e){flash($("prErr"),e.message);$("applyRule").disabled=false});
+  };
+
+  // ---------- Import (CardUploader Shopify file) ----------
+  var cards=[];
+  function parseCSV(text){
+    if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+    var rows=[],row=[],f="",q=false,i=0,c;
+    for(;i<text.length;i++){
+      c=text[i];
+      if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+      else if(c==='"')q=true;
+      else if(c===','){row.push(f);f=""}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);f="";rows.push(row);row=[]}
+      else f+=c;
+    }
+    if(f!==""||row.length){row.push(f);rows.push(row)}
+    return rows.filter(function(r){return r.length>1||(r[0]||"").trim()!==""});
+  }
+  var GAMES=[["pok","pokemon"],["magic","magic"],["one piece","onepiece"],["yu-gi-oh","yugioh"],["yugioh","yugioh"],["riftbound","riftbound"],["lorcana","lorcana"],["dragon ball","dbs"],["digimon","digimon"],["star wars","swu"],["flesh","fab"]];
+  var CONDS=[["near-mint","Near Mint"],["near mint","Near Mint"],["lightly","Lightly Played"],["moderately","Moderately Played"],["heavily","Heavily Played"],["damaged","Damaged"]];
+  function gameFrom(t){t=(t||"").toLowerCase();for(var i=0;i<GAMES.length;i++)if(t.indexOf(GAMES[i][0])>=0)return GAMES[i][1];return "other"}
+  function condFrom(slug,title){var s=((slug||"")+" "+(title||"")).toLowerCase();for(var i=0;i<CONDS.length;i++)if(s.indexOf(CONDS[i][0])>=0)return CONDS[i][1];return "Near Mint"}
+  function splitTitle(title){
+    var m=/^(.*?)\s+(\d{1,4}\s?\/\s?\d{1,4})(?=\s|$)/.exec(title);
+    if(m)return {name:m[1].trim(),number:m[2].replace(/\s/g,"")};
+    return {name:title.replace(/\s+(Near Mint|Lightly Played|Moderately Played|Heavily Played|Damaged)\s*$/i,"").replace(/\s+Pok[eé]mon\s*(Holo|Reverse Holo)?\s*$/i,"").trim(),number:""};
+  }
+  function build(rows){
+    var h=rows[0].map(function(x){return x.trim()}),ix=function(n){return h.indexOf(n)};
+    var iT=ix("Title"),iTags=ix("Tags"),iP=ix("Price"),iQ=ix("Inventory quantity"),iImg=ix("Product image URL"),iC=h.findIndex(function(x){return x.indexOf("Condition (")===0});
+    if(iT<0||iP<0)throw new Error("This is not the Shopify products file. It needs Title and Price columns. In CardUploader use Export CSV, then Export Shopify (not Shopify Inventory).");
+    var map={},order=[],raw=0,copies=0;
+    rows.slice(1).forEach(function(r){
+      var title=(r[iT]||"").trim();if(!title)return;raw++;
+      var tags=(r[iTags]||"").split(",").map(function(s){return s.trim()}).filter(Boolean),st=splitTitle(title);
+      var qty=parseInt(r[iQ],10);if(!(qty>0))qty=1;
+      var price=parseFloat(r[iP]);if(!(price>0))price=0;
+      var img=(r[iImg]||"").trim();if(!/^https:\/\//.test(img))img="";
+      var c={game:gameFrom(tags[0]),name:st.name,set:tags[1]||"",number:st.number,cond:condFrom(iC>=0?r[iC]:"",title),price:price,qty:qty,img:img,rarity:(tags[2]&&!/^\d{4}$/.test(tags[2]))?tags[2]:""};
+      copies+=qty;
+      var k=[c.game,c.name,c.set,c.number,c.cond].join("|").toLowerCase();
+      if(map[k]){map[k].qty+=qty;if(!map[k].img)map[k].img=img}else{map[k]=c;order.push(c)}
+    });
+    return {cards:order,raw:raw,copies:copies};
+  }
+  function renderImp(info){
+    cards=info.cards;var merged=info.raw-cards.length;
+    $("impSum").innerHTML="<b>"+cards.length+"</b> different card"+(cards.length===1?"":"s")+", <b>"+info.copies+"</b> cop"+(info.copies===1?"y":"ies")+" in total"+(merged>0?". "+merged+" repeat scan"+(merged===1?"":"s")+" combined":"")+".";
+    var w=[];
+    if(cards.length>1&&cards.every(function(c){return c.price===cards[0].price}))w.push("Every card has the same price ($"+cards[0].price.toFixed(2)+"). That is probably CardUploader's default start price, not a market price.");
+    if(cards.some(function(c){return !c.number}))w.push("Some cards have no card number, so market prices cannot be matched for them.");
+    $("impWarn").hidden=!w.length;$("impWarn").innerHTML=w.length?"<ul>"+w.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>":"";
+    $("impRows").innerHTML=cards.map(function(c,i){
+      return "<tr><td>"+(c.img?'<img class="thumb" loading="lazy" alt="" src="'+esc(c.img)+'">':'<div class="thumb"></div>')+"</td><td>"+esc(c.name)+(c.rarity?'<small class="sub">'+esc(c.rarity)+"</small>":"")+"</td><td>"+esc(c.set)+"</td><td>"+esc(c.number)+"</td><td>"+esc(c.cond)+'</td><td class="num">'+c.qty+'</td><td class="num"><input type="number" min="0.01" step="0.01" data-i="'+i+'" id="ip'+i+'" value="'+(c.price?c.price.toFixed(2):"")+'" aria-label="Price for '+esc(c.name)+'"></td></tr>';
+    }).join("");
+    $("impReview").hidden=false;$("impDone").hidden=true;checkImp();
+  }
+  function checkImp(){$("doImport").disabled=!(cards.length&&cards.every(function(c){return c.price>0}))}
+  function loadFile(file){
+    $("impErr").hidden=true;$("impDone").hidden=true;$("fname").textContent=file.name;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var rows=parseCSV(String(rd.result));
+        if(rows.length<2)throw new Error("That file has no rows.");
+        if(rows[0].indexOf("TCGplayer Id")>=0)throw new Error("This is the TCGplayer file, which has no card names. In CardUploader set Export Format to Shopify and use Export Shopify.");
+        var info=build(rows);if(!info.cards.length)throw new Error("No cards found in that file.");
+        renderImp(info);
+      }catch(e){$("impReview").hidden=true;flash($("impErr"),e.message)}
+    };
+    rd.readAsText(file);
+  }
+  $("file").addEventListener("change",function(){if(this.files[0])loadFile(this.files[0]);this.value=""});
+  var drop=$("drop");
+  ["dragenter","dragover"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add("over")})});
+  ["dragleave","drop"].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove("over")})});
+  drop.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files[0];if(f)loadFile(f)});
+  drop.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}});
+  $("impRows").addEventListener("input",function(e){var i=e.target.dataset.i;if(i==null)return;var v=parseFloat(e.target.value);cards[+i].price=v>0?Math.round(v*100)/100:0;checkImp()});
+  $("applyAll").onclick=function(){
+    var v=parseFloat($("allPrice").value);if(!(v>0))return;v=Math.round(v*100)/100;
+    cards.forEach(function(c,i){c.price=v;var el=$("ip"+i);if(el)el.value=v.toFixed(2)});checkImp();
+  };
+  $("doImport").onclick=function(){
+    var btn=this;btn.disabled=true;$("impErr").hidden=true;
+    var rows=cards.map(function(c){return {name:c.name,game:c.game,set_name:c.set,card_number:c.number,condition:c.cond,price:c.price,qty:c.qty,image_url:c.img||null,rarity:c.rarity}});
+    rpc("admin_import_cards",{p_rows:rows,p_update_price:$("updPrice").checked}).then(function(d){
+      $("impReview").hidden=true;cards=[];
+      flash($("impDone"),"Done. "+d.added+" new card"+(d.added===1?"":"s")+" added, "+d.raised+" existing card"+(d.raised===1?"":"s")+" got more quantity. Check the Inventory tab.");
+      $("fname").textContent="No file chosen";invLoaded&&loadInv();
+    }).catch(function(e){flash($("impErr"),e.message);btn.disabled=false});
+  };
+
+  // ---------- Start ----------
+  loadSb().then(function(c){
+    sb=c;
+    sb.auth.onAuthStateChange(function(ev,session){if(ev==="SIGNED_OUT"){show("vOut");return}if(ev==="INITIAL_SESSION"||ev==="SIGNED_IN"||ev==="TOKEN_REFRESHED")afterAuth(session)});
+    sb.auth.getSession().then(function(r){if(!r.data.session)show("vOut")});
+  }).catch(function(e){show("vOut");flash($("authErr"),e.message)});
+})();
+</script>
+</body>
+</html>
