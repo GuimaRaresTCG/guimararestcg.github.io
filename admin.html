@@ -33,8 +33,10 @@ button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(
 button.danger{color:var(--bad);border-color:var(--bad)}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,[role=tab]:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input[type=text],input[type=number],input[type=search]{background:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;min-width:0;width:100%}
+input[type=text],input[type=number],input[type=search],input[type=date],select,textarea{background:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;min-width:0;width:100%}
 input[type=number]{width:84px;text-align:right}
+select{width:auto;max-width:100%}
+textarea{width:100%}
 input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
 label{color:var(--muted);font-size:.9rem}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
@@ -64,6 +66,28 @@ tr.off td{opacity:.55}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .pager{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 small.sub{display:block;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--field);text-align:left;display:block;font:inherit;color:var(--fg);min-width:0}
+button.tile{cursor:pointer}
+.tile b{display:block;font-size:1.35rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:.82rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.plain li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px;min-width:0}
+ul.plain li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ord{border:1px solid var(--line);border-radius:8px;background:var(--panel);min-width:0}
+.ord>.hd{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 12px;cursor:pointer;width:100%;text-align:left;background:none;border:0;border-radius:8px;font:inherit;color:var(--fg)}
+.ord .bd{padding:4px 12px 14px;display:grid;gap:12px;border-top:1px solid var(--line)}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:20px;padding:2px 9px;background:var(--warn-bg);color:var(--warn-fg)}
+.badge.shipped,.badge.delivered{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.badge.cancelled,.badge.refunded{background:var(--bad-bg);color:var(--bad)}
+pre.addr{margin:0;white-space:pre-wrap;font:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.form label{display:grid;gap:3px}
+.form input[type=number]{width:100%;text-align:left}
+details>summary{cursor:pointer;font-weight:600}
+td.wrap{white-space:normal;max-width:360px;word-break:break-word;font-size:.82rem}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -91,13 +115,44 @@ small.sub{display:block;color:var(--muted)}
 
   <div id="vApp" hidden style="display:grid;gap:16px">
     <div class="tabs" role="tablist" aria-label="Admin sections">
-      <button role="tab" id="tabImport" aria-selected="true" aria-controls="pImport" type="button">Import cards</button>
+      <button role="tab" id="tabDash" aria-selected="true" aria-controls="pDash" type="button">Dashboard</button>
+      <button role="tab" id="tabOrders" aria-selected="false" aria-controls="pOrders" type="button" tabindex="-1">Orders</button>
       <button role="tab" id="tabInv" aria-selected="false" aria-controls="pInv" type="button" tabindex="-1">Inventory</button>
+      <button role="tab" id="tabImport" aria-selected="false" aria-controls="pImport" type="button" tabindex="-1">Import cards</button>
       <button role="tab" id="tabPrices" aria-selected="false" aria-controls="pPrices" type="button" tabindex="-1">Market prices</button>
+      <button role="tab" id="tabCoupons" aria-selected="false" aria-controls="pCoupons" type="button" tabindex="-1">Coupons</button>
+      <button role="tab" id="tabSettings" aria-selected="false" aria-controls="pSettings" type="button" tabindex="-1">Settings</button>
+      <button role="tab" id="tabBackup" aria-selected="false" aria-controls="pBackup" type="button" tabindex="-1">Backup &amp; history</button>
     </div>
 
+    <!-- DASHBOARD -->
+    <section class="card" id="pDash" role="tabpanel" aria-labelledby="tabDash">
+      <div class="row"><h2 class="grow">Today at a glance</h2><button type="button" id="reloadDash">Refresh</button></div>
+      <div class="msg bad" id="dashErr" hidden></div>
+      <div class="tiles" id="dashTiles"></div>
+      <div class="cols">
+        <div style="display:grid;gap:8px;align-content:start"><h2>Low stock (1 or 0 left)</h2><ul class="plain" id="dashLow"></ul></div>
+        <div style="display:grid;gap:8px;align-content:start"><h2>Recent orders</h2><ul class="plain" id="dashRecent"></ul></div>
+      </div>
+      <p class="muted" style="margin:0">Days are counted in Eastern time. Cancelled and refunded orders are left out of sales.</p>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="card" id="pOrders" role="tabpanel" aria-labelledby="tabOrders" hidden>
+      <div class="row">
+        <select id="ordStatus" aria-label="Filter by status"><option value="">All orders</option><option value="processing">To ship</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option><option value="refunded">Refunded</option></select>
+        <div class="grow"><input type="search" id="ordQ" placeholder="Search name, email or order number" aria-label="Search orders"></div>
+        <button type="button" id="reloadOrd">Refresh</button>
+      </div>
+      <div class="msg bad" id="ordErr" hidden></div>
+      <div class="msg ok" id="ordDone" hidden></div>
+      <div id="ordList" style="display:grid;gap:10px"></div>
+      <div class="pager"><span class="muted" id="ordCount"></span><span class="row"><button type="button" id="prevOrd">Previous</button><button type="button" id="nextOrd">Next</button></span></div>
+      <p class="muted" style="margin:0">Customers see the status and tracking on their account page. No email is sent yet.</p>
+    </section>
+
     <!-- IMPORT -->
-    <section class="card" id="pImport" role="tabpanel" aria-labelledby="tabImport">
+    <section class="card" id="pImport" role="tabpanel" aria-labelledby="tabImport" hidden>
       <h2>Import a CardUploader batch</h2>
       <p class="lead">In CardUploader: Previous Batches, List / Export, Export CSV, Export Shopify. Drop that file here. Cards you already have get more quantity. New cards are added.</p>
       <label class="drop" id="drop" tabindex="0" for="file"><strong>Drop the Shopify products CSV here, or tap to choose it</strong><span class="muted" id="fname">No file chosen</span></label>
@@ -118,20 +173,55 @@ small.sub{display:block;color:var(--muted)}
         <div class="row"><button type="button" class="primary" id="doImport">Import</button><span class="muted" id="impNote">Importing the same file twice adds the quantities twice.</span></div>
       </div>
       <div class="msg ok" id="impDone" hidden></div>
+      <h2>Past imports</h2>
+      <div class="msg bad" id="histErr" hidden></div>
+      <div class="tablewrap"><table style="min-width:560px"><thead><tr><th>When</th><th>File</th><th class="num">New</th><th class="num">Added to</th><th></th></tr></thead><tbody id="histRows"></tbody></table></div>
+      <p class="muted" style="margin:0">Undo removes the cards that import added and takes back the quantity it added to cards you already had (their old price comes back too). Cards sold since then are not put back.</p>
     </section>
 
     <!-- INVENTORY -->
     <section class="card" id="pInv" role="tabpanel" aria-labelledby="tabInv" hidden>
       <div class="row">
         <div class="grow"><input type="search" id="q" placeholder="Search name, set or card number" aria-label="Search products"></div>
+        <select id="invFilter" aria-label="Filter products">
+          <option value="">All products</option><option value="low">Low stock (1 or 0)</option><option value="nophoto">No photo</option>
+          <option value="nomarket">Pokemon with no market price</option><option value="market">Has a market price</option><option value="hidden">Hidden from shop</option></select>
         <button type="button" id="reloadInv">Refresh</button>
       </div>
+      <details id="addBox">
+        <summary>Add a product by hand</summary>
+        <form class="form" id="addForm" style="margin-top:12px" autocomplete="off">
+          <label>Name<input type="text" id="apName" required maxlength="160"></label>
+          <label>Game<select id="apGame"><option value="pokemon">Pokemon</option><option value="magic">Magic</option><option value="onepiece">One Piece</option><option value="yugioh">Yu-Gi-Oh</option><option value="lorcana">Lorcana</option><option value="riftbound">Riftbound</option><option value="dbs">Dragon Ball</option><option value="digimon">Digimon</option><option value="swu">Star Wars</option><option value="fab">Flesh and Blood</option><option value="other">Other</option><option value="accessories">Accessories</option></select></label>
+          <label>Type<select id="apSection"><option value="singles">Single card</option><option value="etb">Elite Trainer Box</option><option value="boxes">Booster box</option><option value="bundles">Bundle</option><option value="sealed">Other sealed</option></select></label>
+          <label>Set<input type="text" id="apSet"></label>
+          <label>Card number<input type="text" id="apNum"></label>
+          <label>Condition<input type="text" id="apCond" placeholder="Near Mint"></label>
+          <label>Price ($)<input type="number" id="apPrice" min="0.01" step="0.01" required></label>
+          <label>Your cost ($)<input type="number" id="apCost" min="0" step="0.01"></label>
+          <label>Quantity<input type="number" id="apQty" min="0" step="1" value="1"></label>
+          <label>Photo link (https)<input type="text" id="apImg"></label>
+          <label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="apKeep"> Keep listed when sold out</label>
+          <button type="submit" class="primary">Add product</button>
+        </form>
+        <div class="msg bad" id="addErr" hidden style="margin-top:10px"></div>
+        <div class="msg ok" id="addDone" hidden style="margin-top:10px"></div>
+      </details>
+      <div class="bulk" id="bulkBar" hidden>
+        <b id="bulkCount"></b>
+        <button type="button" data-bulk="hide">Hide</button><button type="button" data-bulk="show">Show</button>
+        <button type="button" data-bulk="keep1">Keep listed when sold out</button><button type="button" data-bulk="keep0">Hide when sold out</button>
+        <select id="bulkShip" aria-label="Shipping type"><option value="">Shipping...</option><option value="auto">Automatic</option><option value="card">Card rate</option><option value="sealed">Sealed rate</option></select>
+        <select id="bulkMax" aria-label="Max per order"><option value="">Max per order...</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select>
+        <button type="button" id="bulkClear">Clear selection</button>
+      </div>
       <div class="msg bad" id="invErr" hidden></div>
-      <div class="tablewrap"><table>
-        <thead><tr><th></th><th style="min-width:170px">Name</th><th style="min-width:120px">Set</th><th style="min-width:80px">Number</th><th style="min-width:110px">Condition</th><th class="num">Qty</th><th class="num">Price ($)</th><th class="num">Market</th><th>Listed</th><th></th></tr></thead>
+      <div class="msg ok" id="invDone" hidden></div>
+      <div class="tablewrap"><table style="min-width:1180px">
+        <thead><tr><th><input type="checkbox" id="invAll" aria-label="Select all on this page"></th><th></th><th style="min-width:170px">Name</th><th style="min-width:120px">Set</th><th style="min-width:80px">Number</th><th style="min-width:110px">Condition</th><th class="num">Qty</th><th class="num">Price ($)</th><th class="num">Cost ($)</th><th class="num">Profit</th><th class="num">Market</th><th>Listed</th><th></th></tr></thead>
         <tbody id="invRows"></tbody></table></div>
       <div class="pager"><span class="muted" id="invCount"></span><span class="row"><button type="button" id="prevInv">Previous</button><button type="button" id="nextInv">Next</button></span></div>
-      <p class="muted" style="margin:0">Unticking Listed hides a card from the shop without deleting it. Changes are saved per row with the Save button.</p>
+      <p class="muted" style="margin:0">Unticking Listed hides a card from the shop without deleting it. Changes are saved per row with the Save button. Cost is private and never shown to customers.</p>
     </section>
 
     <!-- PRICES -->
@@ -151,6 +241,55 @@ small.sub{display:block;color:var(--muted)}
       <div class="row"><button type="button" class="primary" id="applyRule" disabled>Apply to selected</button><span class="muted" id="prSel"></span></div>
       <div class="msg ok" id="prDone" hidden></div>
     </section>
+
+    <!-- COUPONS -->
+    <section class="card" id="pCoupons" role="tabpanel" aria-labelledby="tabCoupons" hidden>
+      <h2>Coupon codes</h2>
+      <div class="msg bad" id="cpErr" hidden></div>
+      <div class="msg ok" id="cpDone" hidden></div>
+      <div class="tablewrap"><table style="min-width:760px"><thead><tr><th>Code</th><th>Discount</th><th>Minimum</th><th class="num">Used</th><th>Ends</th><th>On</th><th></th></tr></thead><tbody id="cpRows"></tbody></table></div>
+      <details id="cpBox"><summary id="cpTitle">Add a coupon</summary>
+        <form class="form" id="cpForm" style="margin-top:12px" autocomplete="off">
+          <label>Code<input type="text" id="cpCode" required maxlength="32" placeholder="SUMMER10"></label>
+          <label>Type<select id="cpType"><option value="percent">Percent off</option><option value="amount">Dollars off</option><option value="free_shipping">Free shipping</option></select></label>
+          <label id="cpValL">Percent off<input type="number" id="cpVal" min="1" step="1"></label>
+          <label>Minimum order ($)<input type="number" id="cpMin" min="0" step="0.01" value="0"></label>
+          <label>Max total uses (empty = no limit)<input type="number" id="cpMax" min="1" step="1"></label>
+          <label>Ends on (empty = never)<input type="date" id="cpEnd"></label>
+          <label>Note to yourself<input type="text" id="cpNote"></label>
+          <label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="cpOne" checked> One use per email</label>
+          <label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="cpOn" checked> Switched on</label>
+          <span class="row"><button type="submit" class="primary" id="cpSave">Save coupon</button><button type="button" id="cpCancel">Clear</button></span>
+        </form>
+      </details>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="card" id="pSettings" role="tabpanel" aria-labelledby="tabSettings" hidden>
+      <h2>Shop settings</h2>
+      <p class="lead">These change what customers are charged and what the top banner says. The shop and checkout pick up changes within a minute.</p>
+      <div class="msg bad" id="stErr" hidden></div>
+      <div class="msg ok" id="stDone" hidden></div>
+      <form class="form" id="stForm" autocomplete="off">
+        <label>Shipping for cards ($)<input type="number" id="stCard" min="0" step="0.01" required></label>
+        <label>Shipping when an order has sealed product ($)<input type="number" id="stSealed" min="0" step="0.01" required></label>
+        <label>Free shipping over ($, 0 = never)<input type="number" id="stFree" min="0" step="0.01" required></label>
+      </form>
+      <label for="stBanner" style="display:grid;gap:3px">Top banner text (leave empty to show the free shipping message automatically)<input type="text" id="stBanner" maxlength="120"></label>
+      <div class="row"><button type="button" class="primary" id="stSave">Save settings</button></div>
+    </section>
+
+    <!-- BACKUP -->
+    <section class="card" id="pBackup" role="tabpanel" aria-labelledby="tabBackup" hidden>
+      <h2>Backups</h2>
+      <p class="lead">Download a copy of your data as a spreadsheet file any time. Keep it somewhere safe.</p>
+      <div class="msg bad" id="bkErr" hidden></div>
+      <div class="row"><button type="button" class="primary" id="expProd">Download products (CSV)</button><button type="button" class="primary" id="expOrd">Download orders (CSV)</button></div>
+      <h2>Change history</h2>
+      <div class="msg bad" id="auErr" hidden></div>
+      <div class="tablewrap"><table style="min-width:640px"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr></thead><tbody id="auRows"></tbody></table></div>
+      <div class="row"><button type="button" id="reloadAu">Refresh</button></div>
+    </section>
   </div>
 </main>
 
@@ -164,6 +303,30 @@ small.sub{display:block;color:var(--muted)}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function show(v){["vLoading","vOut","vDenied"].forEach(function(id){$(id).hidden=id!==v});$("vApp").hidden=v!=="vApp";$("who").hidden=v!=="vApp"&&v!=="vDenied"}
   function money(n){return n==null?"":Number(n).toFixed(2)}
+  function usd(c){var n=Math.round(Number(c)||0)/100;return (n<0?"-":"")+"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function when(t){var d=new Date(t);return isNaN(d)?"":d.toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})}
+  function done(el,text){flash(el,text);clearTimeout(el._t);el._t=setTimeout(function(){el.hidden=true},6000)}
+  function copyText(text,btn){
+    function ok(){var o=btn.textContent;btn.textContent="Copied";setTimeout(function(){btn.textContent=o},1200)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,function(){fallback()})}else fallback();
+    function fallback(){var t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){}t.remove()}
+  }
+  function download(name,text){
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  }
+  function csvCell(v){
+    if(v==null)return "";
+    if(typeof v==="object")v=JSON.stringify(v);
+    v=String(v);
+    if(/^[=+\-@\t\r]/.test(v)&&isNaN(Number(v)))v="'"+v;
+    return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  }
+  function toCSV(rows){
+    var cols=[];rows.forEach(function(r){Object.keys(r).forEach(function(k){if(cols.indexOf(k)<0)cols.push(k)})});
+    return [cols.join(",")].concat(rows.map(function(r){return cols.map(function(c){return csvCell(r[c])}).join(",")})).join("\r\n");
+  }
+  function stamp(){return new Date().toISOString().slice(0,10)}
   function flash(el,text){el.textContent=text;el.hidden=false}
 
   // ---------- Supabase ----------
@@ -187,7 +350,7 @@ small.sub{display:block;color:var(--muted)}
     if(checking)return;checking=true;
     $("whoEmail").textContent=(session.user&&session.user.email)||"";
     rpc("is_admin").then(function(ok){
-      if(ok){show("vApp");if(!invLoaded){invLoaded=true;loadInv()}}
+      if(ok){show("vApp");if(!invLoaded){invLoaded=true;pick("tabDash")}}
       else{$("deniedText").textContent="Signed in as "+((session.user&&session.user.email)||"this account")+", which is not on the admin list. If this is your account, add it in Supabase (see the setup guide).";show("vDenied")}
     }).catch(function(e){$("deniedText").textContent="Could not check admin access: "+e.message;show("vDenied")})
       .then(function(){checking=false});
@@ -203,11 +366,17 @@ small.sub{display:block;color:var(--muted)}
   };
 
   // ---------- Tabs ----------
-  var TABS=[["tabImport","pImport"],["tabInv","pInv"],["tabPrices","pPrices"]];
+  var TABS=[["tabDash","pDash"],["tabOrders","pOrders"],["tabInv","pInv"],["tabImport","pImport"],["tabPrices","pPrices"],["tabCoupons","pCoupons"],["tabSettings","pSettings"],["tabBackup","pBackup"]];
   function pick(id){
     TABS.forEach(function(t){var on=t[0]===id;$(t[0]).setAttribute("aria-selected",on);$(t[0]).tabIndex=on?0:-1;$(t[1]).hidden=!on});
+    if(id==="tabDash")loadDash();
+    if(id==="tabOrders")loadOrd();
+    if(id==="tabInv")loadInv();
+    if(id==="tabImport")loadHist();
     if(id==="tabPrices")loadPr();
-    if(id==="tabInv"&&invLoaded)loadInv();
+    if(id==="tabCoupons")loadCp();
+    if(id==="tabSettings")loadSt();
+    if(id==="tabBackup")loadAu();
   }
   TABS.forEach(function(t,i){
     $(t[0]).onclick=function(){pick(t[0])};
@@ -218,18 +387,20 @@ small.sub{display:block;color:var(--muted)}
   });
 
   // ---------- Inventory ----------
-  var inv={rows:[],total:0,offset:0,q:""},timer=null;
-  var FIELDS=["name","set_name","card_number","condition","qty","price","active"];
+  var inv={rows:[],total:0,offset:0,q:"",filter:"",sel:{}},timer=null;
+  var FIELDS=["name","set_name","card_number","condition","qty","price","cost","active"];
   function loadInv(){
     $("invErr").hidden=true;
-    rpc("admin_products",{p_search:inv.q,p_limit:PAGE,p_offset:inv.offset,p_only_market:false}).then(function(d){
+    rpc("admin_products",{p_search:inv.q,p_limit:PAGE,p_offset:inv.offset,p_filter:inv.filter}).then(function(d){
       inv.rows=d.rows;inv.total=d.total;renderInv();
     }).catch(function(e){flash($("invErr"),e.message)});
   }
   function renderInv(){
     $("invRows").innerHTML=inv.rows.length?inv.rows.map(function(r,i){
       var diff=r.market_price>0?((r.price-r.market_price)/r.market_price*100):null;
+      var profit=r.cost!=null&&r.cost!==""?(r.price-r.cost):null;
       return '<tr data-i="'+i+'" class="'+(r.active?"":"off")+'">'+
+        '<td><input type="checkbox" data-sel="1"'+(inv.sel[r.sku]?" checked":"")+' aria-label="Select '+esc(r.name)+'"></td>'+
         '<td>'+(r.image_url&&/^https:\/\//.test(r.image_url)?'<img class="thumb" loading="lazy" alt="" src="'+esc(r.image_url)+'">':'<div class="thumb"></div>')+'</td>'+
         '<td><input type="text" data-f="name" value="'+esc(r.name)+'" aria-label="Name"><small class="sub">'+esc(r.game)+' / '+esc(r.section)+'</small></td>'+
         '<td><input type="text" data-f="set_name" value="'+esc(r.set_name)+'" aria-label="Set"></td>'+
@@ -237,19 +408,26 @@ small.sub{display:block;color:var(--muted)}
         '<td><input type="text" data-f="condition" value="'+esc(r.condition)+'" aria-label="Condition"></td>'+
         '<td class="num"><input type="number" data-f="qty" min="0" step="1" value="'+r.qty+'" aria-label="Quantity"></td>'+
         '<td class="num"><input type="number" data-f="price" min="0.01" step="0.01" value="'+money(r.price)+'" aria-label="Price"></td>'+
+        '<td class="num"><input type="number" data-f="cost" min="0" step="0.01" value="'+(r.cost==null?"":money(r.cost))+'" aria-label="Your cost"></td>'+
+        '<td class="num">'+(profit==null?'<span class="muted">-</span>':'<span class="'+(profit>=0?"up":"down")+'">$'+money(profit)+'</span>')+'</td>'+
         '<td class="num">'+(r.market_price>0?'$'+money(r.market_price)+'<small class="sub '+(diff>0?'up':'down')+'">'+(diff>0?'+':'')+diff.toFixed(0)+'%</small>':'<span class="muted" title="'+esc(r.market_note||"")+'">'+(r.market_note?"?":"-")+'</span>')+'</td>'+
         '<td><input type="checkbox" data-f="active"'+(r.active?" checked":"")+' aria-label="Listed in shop"></td>'+
         '<td><span class="row" style="flex-wrap:nowrap"><button type="button" class="primary" data-act="save" disabled>Save</button><button type="button" class="danger" data-act="del">Delete</button></span></td></tr>';
-    }).join(""):'<tr><td colspan="10" class="muted" style="padding:18px">No products found.</td></tr>';
+    }).join(""):'<tr><td colspan="13" class="muted" style="padding:18px">No products found.</td></tr>';
     var from=inv.total?inv.offset+1:0,to=Math.min(inv.offset+PAGE,inv.total);
     $("invCount").textContent=inv.total?("Showing "+from+" to "+to+" of "+inv.total):"";
     $("prevInv").disabled=inv.offset===0;$("nextInv").disabled=inv.offset+PAGE>=inv.total;
+    $("invAll").checked=false;bulkBar();
   }
+  function selSkus(){return Object.keys(inv.sel).filter(function(k){return inv.sel[k]})}
+  function bulkBar(){var n=selSkus().length;$("bulkBar").hidden=!n;$("bulkCount").textContent=n+" selected"}
   function rowPatch(tr){
     var r=inv.rows[+tr.dataset.i],p={};
     FIELDS.forEach(function(f){
       var el=tr.querySelector('[data-f="'+f+'"]'),v;
       if(f==="active")v=el.checked;
+      else if(f==="cost"){var t=el.value.trim();v=t===""?"":parseFloat(t);var o=r.cost==null?"":Number(r.cost);
+        if(v===""?o!=="":(o===""||Math.abs(v-o)>0.0001))p.cost=v;return}
       else if(f==="qty")v=parseInt(el.value,10);
       else if(f==="price")v=parseFloat(el.value);
       else v=el.value.trim();
@@ -261,7 +439,13 @@ small.sub{display:block;color:var(--muted)}
     });
     return p;
   }
+  $("invRows").addEventListener("change",function(e){
+    if(!e.target.dataset.sel)return;var r=inv.rows[+e.target.closest("tr").dataset.i];inv.sel[r.sku]=e.target.checked;bulkBar();
+  });
+  $("invAll").addEventListener("change",function(){var on=this.checked;inv.rows.forEach(function(r){inv.sel[r.sku]=on});
+    Array.prototype.forEach.call($("invRows").querySelectorAll("input[data-sel]"),function(c){c.checked=on});bulkBar()});
   $("invRows").addEventListener("input",function(e){
+    if(e.target.dataset.sel)return;
     var tr=e.target.closest("tr");if(!tr||!tr.dataset.i)return;
     var dirty=Object.keys(rowPatch(tr)).length>0;
     tr.classList.toggle("dirty",dirty);tr.querySelector('[data-act="save"]').disabled=!dirty;
@@ -275,9 +459,10 @@ small.sub{display:block;color:var(--muted)}
       var p=rowPatch(tr);b.disabled=true;$("invErr").hidden=true;
       if("price" in p&&!(p.price>0)){flash($("invErr"),"Enter a price above 0.");b.disabled=false;return}
       if("qty" in p&&!(p.qty>=0)){flash($("invErr"),"Enter a quantity of 0 or more.");b.disabled=false;return}
+      if("cost" in p&&p.cost!==""&&!(p.cost>=0)){flash($("invErr"),"Enter a cost of 0 or more, or leave it empty.");b.disabled=false;return}
       rpc("admin_update_product",{p_sku:r.sku,p_patch:p}).then(function(){
         Object.keys(p).forEach(function(k){r[k]=p[k]===""?null:p[k]});
-        tr.classList.remove("dirty");b.textContent="Saved";setTimeout(function(){b.textContent="Save"},1200);
+        tr.classList.remove("dirty");renderInvKeep();b.textContent="Saved";setTimeout(function(){b.textContent="Save"},1200);
       }).catch(function(err){flash($("invErr"),r.name+": "+err.message);b.disabled=false});
     }else if(b.dataset.act==="del"){
       if(pendingDel!==r.sku){
@@ -285,11 +470,43 @@ small.sub{display:block;color:var(--muted)}
         setTimeout(function(){if(pendingDel===r.sku){pendingDel=null;b.textContent="Delete"}},4000);return;
       }
       pendingDel=null;
-      rpc("admin_delete_product",{p_sku:r.sku}).then(function(){loadInv()}).catch(function(err){flash($("invErr"),err.message)});
+      rpc("admin_delete_product",{p_sku:r.sku}).then(function(){delete inv.sel[r.sku];loadInv()}).catch(function(err){flash($("invErr"),err.message)});
     }
   });
   $("q").addEventListener("input",function(){clearTimeout(timer);var v=this.value;timer=setTimeout(function(){inv.q=v;inv.offset=0;loadInv()},300)});
   $("reloadInv").onclick=loadInv;
+  $("invFilter").onchange=function(){inv.filter=this.value;inv.offset=0;loadInv()};
+  function renderInvKeep(){/* profit column only changes after a reload; refresh quietly */var y=window.scrollY;renderInv();window.scrollTo(0,y)}
+  $("bulkClear").onclick=function(){inv.sel={};Array.prototype.forEach.call($("invRows").querySelectorAll("input[data-sel]"),function(c){c.checked=false});$("invAll").checked=false;bulkBar()};
+  function runBulk(patch,label){
+    var skus=selSkus();if(!skus.length)return;$("invErr").hidden=true;$("invDone").hidden=true;
+    rpc("admin_bulk_update",{p_skus:skus,p_patch:patch}).then(function(d){
+      inv.sel={};loadInv();done($("invDone"),label+": "+d.changed+" product"+(d.changed===1?"":"s")+" changed.");
+    }).catch(function(e){flash($("invErr"),e.message)});
+  }
+  $("bulkBar").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-bulk]");if(!b)return;var k=b.dataset.bulk;
+    if(k==="hide")runBulk({active:false},"Hidden");
+    if(k==="show")runBulk({active:true},"Shown");
+    if(k==="keep1")runBulk({keep_listed:true},"Keep listed");
+    if(k==="keep0")runBulk({keep_listed:false},"Hide when sold out");
+  });
+  $("bulkShip").onchange=function(){var v=this.value;this.value="";if(v)runBulk({ship:v==="auto"?"":v},"Shipping type")};
+  $("bulkMax").onchange=function(){var v=parseInt(this.value,10);this.value="";if(v)runBulk({max_per_order:v},"Max per order")};
+  $("addForm").addEventListener("submit",function(e){
+    e.preventDefault();$("addErr").hidden=true;$("addDone").hidden=true;
+    var price=parseFloat($("apPrice").value),cost=$("apCost").value.trim(),qty=parseInt($("apQty").value,10),img=$("apImg").value.trim();
+    if(!(price>0)){flash($("addErr"),"Enter a price above 0.");return}
+    if(!(qty>=0)){flash($("addErr"),"Enter a quantity of 0 or more.");return}
+    if(img&&!/^https:\/\//.test(img)){flash($("addErr"),"The photo link must start with https://");return}
+    var prod={name:$("apName").value.trim(),game:$("apGame").value,section:$("apSection").value,set_name:$("apSet").value,card_number:$("apNum").value,condition:$("apCond").value,
+      price:price,qty:qty,keep_listed:$("apKeep").checked};
+    if($("apGame").value==="accessories")prod.section="Accessories";
+    if(cost!=="")prod.cost=parseFloat(cost);if(img)prod.image_url=img;
+    rpc("admin_add_product",{p_product:prod}).then(function(d){
+      $("addForm").reset();done($("addDone"),"Added "+prod.name+" ("+d.sku+").");loadInv();
+    }).catch(function(err){flash($("addErr"),err.message)});
+  });
   $("prevInv").onclick=function(){inv.offset=Math.max(0,inv.offset-PAGE);loadInv()};
   $("nextInv").onclick=function(){inv.offset+=PAGE;loadInv()};
 
@@ -303,7 +520,7 @@ small.sub{display:block;color:var(--muted)}
   }
   function loadPr(){
     $("prErr").hidden=true;$("prDone").hidden=true;
-    rpc("admin_products",{p_search:"",p_limit:PAGE,p_offset:pr.offset,p_only_market:true}).then(function(d){pr.rows=d.rows;pr.total=d.total;renderPr()})
+    rpc("admin_products",{p_search:"",p_limit:PAGE,p_offset:pr.offset,p_filter:"market"}).then(function(d){pr.rows=d.rows;pr.total=d.total;renderPr()})
       .catch(function(e){flash($("prErr"),e.message)});
   }
   function renderPr(){
@@ -335,7 +552,7 @@ small.sub{display:block;color:var(--muted)}
   };
 
   // ---------- Import (CardUploader Shopify file) ----------
-  var cards=[];
+  var cards=[],fileName="";
   function parseCSV(text){
     if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
     var rows=[],row=[],f="",q=false,i=0,c;
@@ -391,7 +608,7 @@ small.sub{display:block;color:var(--muted)}
   }
   function checkImp(){$("doImport").disabled=!(cards.length&&cards.every(function(c){return c.price>0}))}
   function loadFile(file){
-    $("impErr").hidden=true;$("impDone").hidden=true;$("fname").textContent=file.name;
+    $("impErr").hidden=true;$("impDone").hidden=true;$("fname").textContent=file.name;fileName=file.name;
     var rd=new FileReader();
     rd.onload=function(){
       try{
@@ -418,12 +635,200 @@ small.sub{display:block;color:var(--muted)}
   $("doImport").onclick=function(){
     var btn=this;btn.disabled=true;$("impErr").hidden=true;
     var rows=cards.map(function(c){return {name:c.name,game:c.game,set_name:c.set,card_number:c.number,condition:c.cond,price:c.price,qty:c.qty,image_url:c.img||null,rarity:c.rarity}});
-    rpc("admin_import_cards",{p_rows:rows,p_update_price:$("updPrice").checked}).then(function(d){
+    rpc("admin_import_cards",{p_rows:rows,p_update_price:$("updPrice").checked,p_filename:fileName}).then(function(d){
       $("impReview").hidden=true;cards=[];
       flash($("impDone"),"Done. "+d.added+" new card"+(d.added===1?"":"s")+" added, "+d.raised+" existing card"+(d.raised===1?"":"s")+" got more quantity. Check the Inventory tab.");
-      $("fname").textContent="No file chosen";invLoaded&&loadInv();
+      $("fname").textContent="No file chosen";loadHist();
     }).catch(function(e){flash($("impErr"),e.message);btn.disabled=false});
   };
+
+  // ---------- Dashboard ----------
+  function tile(label,big,sub,go){return (go?'<button type="button" class="tile" data-go="'+go+'">':'<div class="tile">')+'<span>'+esc(label)+'</span><b>'+big+'</b>'+(sub?'<span>'+sub+'</span>':'')+(go?'</button>':'</div>')}
+  function loadDash(){
+    $("dashErr").hidden=true;
+    rpc("admin_dashboard").then(function(d){
+      var n=function(o){return o.orders+" order"+(o.orders===1?"":"s")};
+      var margin=d.stock_cost_cents>0?"You paid "+usd(d.stock_cost_cents)+" for the cards with a cost entered":"Enter costs in Inventory to see profit";
+      $("dashTiles").innerHTML=
+        tile("Sales today",usd(d.today.cents),n(d.today))+tile("Last 7 days",usd(d.week.cents),n(d.week))+tile("Last 30 days",usd(d.month.cents),n(d.month))+tile("All time",usd(d.all.cents),n(d.all))+
+        tile("Orders to ship",String(d.to_ship),d.to_ship?"Tap to open them":"All caught up","ship")+
+        tile("Products listed",String(d.products),d.copies+" cop"+(d.copies===1?"y":"ies")+" in stock")+
+        tile("Stock value",usd(d.stock_value_cents),margin)+
+        tile("Missing a photo",String(d.no_photo),d.no_photo?"Tap to see them":"All have photos",d.no_photo?"nophoto":"");
+      $("dashLow").innerHTML=d.low.length?d.low.map(function(r){return '<li><span>'+esc(r.name)+' <span class="muted">'+esc(r.set_name||"")+' '+esc(r.card_number||"")+'</span></span><b class="'+(r.qty===0?"down":"")+'">'+r.qty+' left</b></li>'}).join(""):'<li class="muted">Nothing is running low.</li>';
+      $("dashRecent").innerHTML=d.recent.length?d.recent.map(function(r){return '<li><span>#'+esc(r.order_ref)+' '+esc(r.name||"")+' <span class="muted">'+esc(when(r.created_at))+'</span></span><b>'+usd(r.total_cents)+'</b></li>'}).join(""):'<li class="muted">No orders yet.</li>';
+    }).catch(function(e){flash($("dashErr"),e.message)});
+  }
+  $("reloadDash").onclick=loadDash;
+  $("dashTiles").addEventListener("click",function(e){
+    var b=e.target.closest("[data-go]");if(!b)return;
+    if(b.dataset.go==="ship"){$("ordStatus").value="processing";ord.status="processing";ord.offset=0;pick("tabOrders")}
+    if(b.dataset.go==="nophoto"){$("invFilter").value="nophoto";inv.filter="nophoto";inv.offset=0;pick("tabInv")}
+  });
+
+  // ---------- Orders ----------
+  var ord={rows:[],total:0,offset:0,status:"",q:"",open:{}},OPAGE=25,otimer=null;
+  var STATUS_LABEL={processing:"To ship",shipped:"Shipped",delivered:"Delivered",cancelled:"Cancelled",refunded:"Refunded"};
+  function loadOrd(){
+    $("ordErr").hidden=true;
+    rpc("admin_orders",{p_status:ord.status,p_search:ord.q,p_limit:OPAGE,p_offset:ord.offset}).then(function(d){ord.rows=d.rows;ord.total=d.total;renderOrd()})
+      .catch(function(e){flash($("ordErr"),e.message)});
+  }
+  function addrText(o){
+    var a=o.ship_address||{};
+    return [o.name,a.line1,a.line2,(a.city?a.city+(a.state||a.zip?", ":""):"")+[a.state,a.zip].filter(Boolean).join(" ")].filter(Boolean).join("\n");
+  }
+  function packText(o){
+    return "Order #"+o.order_ref+"\n"+(o.items||[]).map(function(i){return i.qty+" x "+i.name}).join("\n")+"\n\nShip to:\n"+addrText(o);
+  }
+  function renderOrd(){
+    $("ordList").innerHTML=ord.rows.length?ord.rows.map(function(o,i){
+      var open=!!ord.open[o.id],items=(o.items||[]);
+      var body=!open?"":'<div class="bd" data-i="'+i+'">'+
+        '<div class="cols"><div style="display:grid;gap:6px;align-content:start"><b>Pack</b><ul class="plain">'+items.map(function(x){return '<li><span>'+x.qty+' x '+esc(x.name)+'</span><span class="muted">'+esc(x.sku)+'</span></li>'}).join("")+'</ul>'+
+        '<div class="muted">Subtotal '+usd(o.subtotal_cents)+(o.discount_cents?', discount -'+usd(o.discount_cents)+(o.coupon_code?' ('+esc(o.coupon_code)+')':''):'')+', shipping '+usd(o.shipping_cents)+', <b>total '+usd(o.total_cents)+'</b></div></div>'+
+        '<div style="display:grid;gap:6px;align-content:start"><b>Ship to</b><pre class="addr">'+esc(addrText(o)||"No address")+'</pre><div class="muted">'+esc(o.email)+'</div>'+
+        '<span class="row"><button type="button" data-act="copyaddr">Copy address</button><button type="button" data-act="copypack">Copy packing info</button></span></div></div>'+
+        '<div class="form">'+
+        '<label>Status<select data-f="status">'+Object.keys(STATUS_LABEL).map(function(k){return '<option value="'+k+'"'+(o.status===k?" selected":"")+'>'+STATUS_LABEL[k]+'</option>'}).join("")+'</select></label>'+
+        '<label>Carrier<select data-f="carrier"><option value=""></option>'+["USPS","UPS","FedEx","Other"].map(function(k){return '<option'+(o.carrier===k?" selected":"")+'>'+k+'</option>'}).join("")+'</select></label>'+
+        '<label>Tracking number<input type="text" data-f="tracking_number" value="'+esc(o.tracking_number||"")+'"></label>'+
+        '<label>Tracking link (optional, https)<input type="text" data-f="tracking_url" value="'+esc(o.tracking_url||"")+'"></label></div>'+
+        '<div class="row"><button type="button" class="primary" data-act="save">Save</button>'+(o.status==="processing"?'<button type="button" class="primary" data-act="ship">Mark as shipped</button>':'')+'<span class="muted" data-role="msg"></span></div></div>';
+      return '<div class="ord" data-id="'+esc(o.id)+'"><button type="button" class="hd" data-act="toggle" data-i="'+i+'" aria-expanded="'+open+'"><b>#'+esc(o.order_ref)+'</b><span>'+esc(o.name||o.email)+'</span><span class="muted">'+esc(when(o.created_at))+'</span><span><b>'+usd(o.total_cents)+'</b></span><span class="badge '+esc(o.status)+'">'+esc(STATUS_LABEL[o.status]||o.status)+'</span><span class="muted">'+items.reduce(function(a,x){return a+x.qty},0)+' item(s)</span></button>'+body+'</div>';
+    }).join(""):'<p class="muted" style="margin:0">No orders found.</p>';
+    var from=ord.total?ord.offset+1:0,to=Math.min(ord.offset+OPAGE,ord.total);
+    $("ordCount").textContent=ord.total?("Showing "+from+" to "+to+" of "+ord.total):"";
+    $("prevOrd").disabled=ord.offset===0;$("nextOrd").disabled=ord.offset+OPAGE>=ord.total;
+  }
+  function ordPatch(bd){
+    var p={};Array.prototype.forEach.call(bd.querySelectorAll("[data-f]"),function(el){p[el.dataset.f]=el.value.trim()});return p;
+  }
+  function saveOrd(bd,o,patch,btn){
+    var msg=bd.querySelector('[data-role="msg"]');
+    if(patch.tracking_url&&!/^https:\/\//.test(patch.tracking_url)){msg.textContent="The tracking link must start with https://";return}
+    btn.disabled=true;msg.textContent="";
+    rpc("admin_update_order",{p_id:o.id,p_patch:patch}).then(function(){
+      Object.keys(patch).forEach(function(k){o[k]=patch[k]===""?null:patch[k]});
+      done($("ordDone"),"Order #"+o.order_ref+" saved.");renderOrd();
+    }).catch(function(e){msg.textContent=e.message;btn.disabled=false});
+  }
+  $("ordList").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-act]");if(!b)return;
+    var card=b.closest(".ord"),o=ord.rows.filter(function(x){return x.id===card.dataset.id})[0],act=b.dataset.act;if(!o)return;
+    if(act==="toggle"){ord.open[o.id]=!ord.open[o.id];renderOrd();return}
+    var bd=card.querySelector(".bd");
+    if(act==="copyaddr")copyText(addrText(o),b);
+    if(act==="copypack")copyText(packText(o),b);
+    if(act==="save")saveOrd(bd,o,ordPatch(bd),b);
+    if(act==="ship"){var p=ordPatch(bd);p.status="shipped";if(!p.carrier)p.carrier="USPS";saveOrd(bd,o,p,b)}
+  });
+  $("ordStatus").onchange=function(){ord.status=this.value;ord.offset=0;loadOrd()};
+  $("ordQ").addEventListener("input",function(){clearTimeout(otimer);var v=this.value;otimer=setTimeout(function(){ord.q=v;ord.offset=0;loadOrd()},300)});
+  $("reloadOrd").onclick=loadOrd;
+  $("prevOrd").onclick=function(){ord.offset=Math.max(0,ord.offset-OPAGE);loadOrd()};
+  $("nextOrd").onclick=function(){ord.offset+=OPAGE;loadOrd()};
+
+  // ---------- Import history ----------
+  var pendingUndo=null;
+  function loadHist(){
+    $("histErr").hidden=true;
+    rpc("admin_import_batches",{p_limit:15}).then(function(rows){
+      $("histRows").innerHTML=rows.length?rows.map(function(r){
+        return '<tr><td>'+esc(when(r.at))+'</td><td>'+esc(r.filename||"")+'</td><td class="num">'+r.added+'</td><td class="num">'+r.raised+'</td><td>'+
+          (r.undone_at?'<span class="muted">Undone</span>':'<button type="button" class="danger" data-undo="'+r.id+'">Undo</button>')+'</td></tr>';
+      }).join(""):'<tr><td colspan="5" class="muted" style="padding:14px">No imports yet.</td></tr>';
+    }).catch(function(e){flash($("histErr"),e.message)});
+  }
+  $("histRows").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-undo]");if(!b)return;var id=b.dataset.undo;
+    if(pendingUndo!==id){pendingUndo=id;b.textContent="Really undo?";setTimeout(function(){if(pendingUndo===id){pendingUndo=null;b.textContent="Undo"}},4000);return}
+    pendingUndo=null;b.disabled=true;
+    rpc("admin_undo_import",{p_batch:parseInt(id,10)}).then(function(d){
+      loadHist();done($("impDone"),"Undone. "+d.removed+" card"+(d.removed===1?"":"s")+" removed, "+d.restored+" restored to how they were.");
+    }).catch(function(err){flash($("histErr"),err.message);b.disabled=false});
+  });
+
+  // ---------- Coupons ----------
+  var cps=[];
+  function cpDiscount(c){return c.type==="percent"?c.value+"% off":c.type==="amount"?usd(c.value)+" off":"Free shipping"}
+  function loadCp(){
+    $("cpErr").hidden=true;
+    rpc("admin_coupons").then(function(rows){cps=rows;renderCp()}).catch(function(e){flash($("cpErr"),e.message)});
+  }
+  function renderCp(){
+    $("cpRows").innerHTML=cps.length?cps.map(function(c,i){
+      return '<tr class="'+(c.active?"":"off")+'" data-i="'+i+'"><td><b>'+esc(c.code)+'</b>'+(c.note?'<small class="sub">'+esc(c.note)+'</small>':'')+'</td><td>'+esc(cpDiscount(c))+'</td><td>'+(c.min_subtotal_cents?usd(c.min_subtotal_cents):'-')+'</td><td class="num">'+c.uses+(c.max_uses?' / '+c.max_uses:'')+'</td><td>'+(c.expires_at?esc(new Date(c.expires_at).toLocaleDateString("en-US")):'Never')+'</td>'+
+        '<td><input type="checkbox" data-act="toggle"'+(c.active?" checked":"")+' aria-label="Switch '+esc(c.code)+' on or off"></td>'+
+        '<td><span class="row" style="flex-wrap:nowrap"><button type="button" data-act="edit">Edit</button><button type="button" class="danger" data-act="del">Delete</button></span></td></tr>';
+    }).join(""):'<tr><td colspan="7" class="muted" style="padding:14px">No coupons yet.</td></tr>';
+  }
+  function cpPayload(c,over){
+    var o={code:c.code,type:c.type,value:c.value,min_subtotal_cents:c.min_subtotal_cents,max_uses:c.max_uses,expires_at:c.expires_at,starts_at:c.starts_at,one_per_email:c.one_per_email,active:c.active,note:c.note};
+    Object.keys(over||{}).forEach(function(k){o[k]=over[k]});return o;
+  }
+  function cpFormType(){var t=$("cpType").value;$("cpVal").disabled=t==="free_shipping";$("cpValL").firstChild.textContent=t==="percent"?"Percent off":t==="amount"?"Dollars off":"No amount needed";$("cpVal").step=t==="percent"?"1":"0.01";if(t==="free_shipping")$("cpVal").value=""}
+  $("cpType").onchange=cpFormType;
+  function cpClear(){$("cpForm").reset();$("cpCode").readOnly=false;$("cpTitle").textContent="Add a coupon";cpFormType()}
+  $("cpCancel").onclick=cpClear;
+  var pendingCp=null;
+  $("cpRows").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-act]");if(!b)return;var c=cps[+b.closest("tr").dataset.i];
+    if(b.dataset.act==="edit"){
+      $("cpBox").open=true;$("cpTitle").textContent="Edit "+c.code;$("cpCode").value=c.code;$("cpCode").readOnly=true;$("cpType").value=c.type;cpFormType();
+      $("cpVal").value=c.type==="percent"?c.value:c.type==="amount"?(c.value/100).toFixed(2):"";
+      $("cpMin").value=(c.min_subtotal_cents/100).toFixed(2);$("cpMax").value=c.max_uses||"";
+      $("cpEnd").value=c.expires_at?new Date(c.expires_at).toLocaleDateString("en-CA"):"";
+      $("cpNote").value=c.note||"";$("cpOne").checked=c.one_per_email;$("cpOn").checked=c.active;$("cpCode").scrollIntoView({block:"center"});
+    }else if(b.dataset.act==="del"){
+      if(pendingCp!==c.code){pendingCp=c.code;b.textContent="Really delete?";setTimeout(function(){if(pendingCp===c.code){pendingCp=null;b.textContent="Delete"}},4000);return}
+      pendingCp=null;
+      rpc("admin_delete_coupon",{p_code:c.code}).then(function(){loadCp();done($("cpDone"),c.code+" deleted.")}).catch(function(err){flash($("cpErr"),err.message)});
+    }
+  });
+  $("cpRows").addEventListener("change",function(e){
+    if(e.target.dataset.act!=="toggle")return;var c=cps[+e.target.closest("tr").dataset.i],on=e.target.checked;
+    rpc("admin_save_coupon",{p_coupon:cpPayload(c,{active:on})}).then(function(){c.active=on;renderCp();done($("cpDone"),c.code+(on?" is on.":" is off."))})
+      .catch(function(err){e.target.checked=!on;flash($("cpErr"),err.message)});
+  });
+  $("cpForm").addEventListener("submit",function(e){
+    e.preventDefault();$("cpErr").hidden=true;
+    var t=$("cpType").value,v=parseFloat($("cpVal").value),val=0;
+    if(t==="percent"){if(!(v>=1&&v<=100)){flash($("cpErr"),"Percent off must be between 1 and 100.");return}val=Math.round(v)}
+    if(t==="amount"){if(!(v>0)){flash($("cpErr"),"Enter the dollars off.");return}val=Math.round(v*100)}
+    var min=parseFloat($("cpMin").value)||0,max=parseInt($("cpMax").value,10),end=$("cpEnd").value;
+    var c={code:$("cpCode").value.trim().toUpperCase(),type:t,value:val,min_subtotal_cents:Math.round(min*100),max_uses:max>0?max:null,
+      expires_at:end?new Date(end+"T23:59:59").toISOString():null,starts_at:null,one_per_email:$("cpOne").checked,active:$("cpOn").checked,note:$("cpNote").value.trim()};
+    var old=cps.filter(function(x){return x.code===c.code})[0];if(old)c.starts_at=old.starts_at;
+    rpc("admin_save_coupon",{p_coupon:c}).then(function(){done($("cpDone"),"Saved "+c.code+".");cpClear();loadCp()}).catch(function(err){flash($("cpErr"),err.message)});
+  });
+
+  // ---------- Settings ----------
+  function loadSt(){
+    $("stErr").hidden=true;
+    rpc("admin_get_settings").then(function(c){
+      $("stCard").value=(c.shipping_card_cents/100).toFixed(2);$("stSealed").value=(c.shipping_sealed_cents/100).toFixed(2);
+      $("stFree").value=(c.free_shipping_over_cents/100).toFixed(2);$("stBanner").value=c.banner_text||"";
+    }).catch(function(e){flash($("stErr"),e.message)});
+  }
+  $("stSave").onclick=function(){
+    var a=parseFloat($("stCard").value),b=parseFloat($("stSealed").value),f=parseFloat($("stFree").value);$("stErr").hidden=true;$("stDone").hidden=true;
+    if(!(a>=0&&b>=0&&f>=0)){flash($("stErr"),"Enter all three amounts (0 or more).");return}
+    rpc("admin_save_settings",{p_patch:{shipping_card_cents:Math.round(a*100),shipping_sealed_cents:Math.round(b*100),free_shipping_over_cents:Math.round(f*100),banner_text:$("stBanner").value.trim()}})
+      .then(function(){done($("stDone"),"Saved. The shop picks this up within a minute.")}).catch(function(e){flash($("stErr"),e.message)});
+  };
+
+  // ---------- Backup and history ----------
+  $("expProd").onclick=function(){$("bkErr").hidden=true;rpc("admin_export_products").then(function(rows){download("products-"+stamp()+".csv",toCSV(rows));loadAu()}).catch(function(e){flash($("bkErr"),e.message)})};
+  $("expOrd").onclick=function(){$("bkErr").hidden=true;rpc("admin_export_orders").then(function(rows){download("orders-"+stamp()+".csv",toCSV(rows));loadAu()}).catch(function(e){flash($("bkErr"),e.message)})};
+  function loadAu(){
+    $("auErr").hidden=true;
+    rpc("admin_audit_log",{p_limit:100}).then(function(rows){
+      $("auRows").innerHTML=rows.length?rows.map(function(r){var d=r.detail==null?"":JSON.stringify(r.detail);
+        return '<tr><td style="white-space:nowrap">'+esc(when(r.at))+'</td><td>'+esc(r.email||"")+'</td><td>'+esc(r.action)+'</td><td class="wrap">'+esc(d.length>260?d.slice(0,260)+"...":d)+'</td></tr>'}).join(""):'<tr><td colspan="4" class="muted" style="padding:14px">Nothing recorded yet.</td></tr>';
+    }).catch(function(e){flash($("auErr"),e.message)});
+  }
+  $("reloadAu").onclick=loadAu;
 
   // ---------- Start ----------
   loadSb().then(function(c){
