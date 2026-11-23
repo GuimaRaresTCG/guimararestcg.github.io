@@ -1344,6 +1344,21 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
     });
   }
   loadInventory();
+  // shop settings you edit in the admin panel: banner text and the free shipping amount
+  function dollars(c){return "$"+(c%100===0?String(c/100):(c/100).toFixed(2))}
+  function loadShopSettings(){
+    if(!accountsReady())return;
+    var h={apikey:ACCOUNTS.anonKey};if(/^eyJ/.test(ACCOUNTS.anonKey))h.Authorization="Bearer "+ACCOUNTS.anonKey;
+    fetch(ACCOUNTS.url+"/rest/v1/shop_settings?select=banner_text,free_shipping_over_cents,shipping_card_cents,shipping_sealed_cents&id=eq.1&limit=1",{headers:h})
+      .then(function(r){return r.ok?r.json():null}).then(function(rows){
+        var c=rows&&rows[0];if(!c)return;
+        var el=document.querySelector("#annShip b");if(!el)return;
+        if(c.banner_text)el.textContent=c.banner_text;
+        else if(c.free_shipping_over_cents>0)el.textContent="Free shipping on orders over "+dollars(c.free_shipping_over_cents);
+        else el.textContent="Flat-rate shipping: "+dollars(c.shipping_card_cents)+" for cards, "+dollars(c.shipping_sealed_cents)+" with sealed product";
+      }).catch(function(){});
+  }
+  loadShopSettings();
   // keep stock and prices fresh while someone is browsing (only when the tab is visible, and never on the checkout page)
   function inventoryTick(){
     if(document.hidden||curParts()[0]==="checkout"||!INV.on)return;
