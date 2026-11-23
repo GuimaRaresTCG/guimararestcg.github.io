@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>GuimaRares Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <style>
 /* Working screen for the shop owner: charcoal and gold like the shop, tabs on top, one table per job. */
 :root{
   --bg:#f6f5f2; --panel:#ffffff; --fg:#1d1b18; --muted:#6b665e; --line:#dedad2; --field:#fbfaf8;
   --accent:#9a7420; --accent-fg:#ffffff; --warn-bg:#fbf1d8; --warn-fg:#6b4d05; --ok:#2f6b3a; --bad:#a8321f; --bad-bg:#f8e1dc;
-  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -88,6 +90,71 @@ pre.addr{margin:0;white-space:pre-wrap;font:inherit;background:var(--field);bord
 .form input[type=number]{width:100%;text-align:left}
 details>summary{cursor:pointer;font-weight:600}
 td.wrap{white-space:normal;max-width:360px;word-break:break-word;font-size:.82rem}
+
+/* ---- polish ---- */
+:root{--body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--head:"Space Grotesk",Inter,system-ui,sans-serif;--shadow:0 1px 2px rgba(30,24,10,.06),0 6px 20px rgba(30,24,10,.05);--r:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.25)}}
+body{background:radial-gradient(1000px 360px at 50% -120px,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%),var(--bg);font-size:14.5px;-webkit-font-smoothing:antialiased}
+main{max-width:1180px}
+h1,h2{font-family:var(--head);letter-spacing:-.01em}
+h1{font-size:1.5rem;display:flex;align-items:center;gap:10px}
+h1::before{content:"";width:12px;height:28px;border-radius:3px;background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#000))}
+h2{font-size:1.1rem}
+header.top{padding-bottom:4px}
+.card{border-radius:var(--r);box-shadow:var(--shadow);padding:22px;gap:16px}
+.lead{line-height:1.55}
+button{border-radius:8px;padding:8px 14px;transition:background .15s,border-color .15s,transform .05s;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+button:hover:not(:disabled){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+button:active:not(:disabled){transform:translateY(1px)}
+button.primary{box-shadow:0 1px 2px rgba(0,0,0,.15)}
+button.primary:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 88%,#000);border-color:transparent}
+button.danger:hover:not(:disabled){background:var(--bad-bg);border-color:var(--bad)}
+input[type=text],input[type=number],input[type=search],input[type=date],select,textarea{border-radius:8px;padding:8px 10px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.tabs{gap:6px;border-bottom:0;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);position:sticky;top:8px;z-index:5}
+[role=tab]{border:0;border-radius:8px;padding:8px 14px;font-size:.88rem}
+[role=tab]:hover{background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--fg)}
+[role=tab][aria-selected=true]{background:var(--accent);color:var(--accent-fg);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.tablewrap{border-radius:10px}
+th{padding:9px 10px;font-size:.7rem}
+td{padding:8px 10px}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+tr.dirty td{background:color-mix(in srgb,var(--accent) 12%,transparent)!important}
+.thumb{width:38px;height:53px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.tile{border-radius:12px;padding:15px 16px;background:var(--panel);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);opacity:.75}
+.tile b{font-family:var(--head);font-size:1.6rem;margin:2px 0}
+.tile span:first-child{text-transform:uppercase;letter-spacing:.07em;font-size:.7rem;font-weight:600}
+button.tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.cols>div{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:16px}
+ul.plain li{padding:6px 0}
+ul.plain li:last-child{border-bottom:0}
+.ord{border-radius:12px;box-shadow:var(--shadow)}
+.ord>.hd{padding:13px 16px;gap:8px 18px}
+.ord>.hd:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.ord .bd{padding:16px;gap:16px;background:var(--field);border-radius:0 0 12px 12px}
+.badge{padding:3px 11px}
+.drop{border-radius:12px;padding:34px 14px}
+.drop:hover,.drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--field))}
+.msg{border-radius:8px;padding:10px 14px}
+.bulk{border-radius:12px;position:sticky;top:64px;z-index:4;background:var(--panel);box-shadow:var(--shadow)}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--field)}
+details[open]>summary{margin-bottom:2px}
+.center{box-shadow:var(--shadow);padding:30px}
+@media (max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:12px}.tile b{font-size:1.3rem}.card{padding:16px}h1{font-size:1.25rem}.tabs{top:4px}.bulk{top:56px}}
+
+/* ---- dark by default (charcoal and gold) ---- */
+:root,:root:not([data-theme="light"]){
+  --bg:#0f0e0b; --panel:#191813; --fg:#f1ede3; --muted:#a39c8b; --line:#2f2c23; --field:#12110d;
+  --accent:#d9ad4d; --accent-fg:#1a1608; --warn-bg:#3a2f12; --warn-fg:#f0d78f; --ok:#7fc58b; --bad:#f08a76; --bad-bg:#3d1f19;
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}
+body{background:radial-gradient(1000px 380px at 50% -140px,rgba(217,173,77,.16),transparent 70%),var(--bg)}
+.thumb{background:#2a2820}
+button{box-shadow:none}
+.tile{background:linear-gradient(180deg,#1d1c16,#17160f)}
+.ord .bd,.cols>div,details{background:var(--field)}
+tr.dirty td{background:rgba(217,173,77,.14)!important}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -218,7 +285,7 @@ td.wrap{white-space:normal;max-width:360px;word-break:break-word;font-size:.82re
       <div class="msg bad" id="invErr" hidden></div>
       <div class="msg ok" id="invDone" hidden></div>
       <div class="tablewrap"><table style="min-width:1180px">
-        <thead><tr><th><input type="checkbox" id="invAll" aria-label="Select all on this page"></th><th></th><th style="min-width:170px">Name</th><th style="min-width:120px">Set</th><th style="min-width:80px">Number</th><th style="min-width:110px">Condition</th><th class="num">Qty</th><th class="num">Price ($)</th><th class="num">Cost ($)</th><th class="num">Profit</th><th class="num">Market</th><th>Listed</th><th></th></tr></thead>
+        <thead><tr><th><input type="checkbox" id="invAll" aria-label="Select all on this page"></th><th></th><th style="min-width:170px">Name</th><th style="min-width:140px">Set</th><th style="min-width:104px">Number</th><th style="min-width:110px">Condition</th><th class="num">Qty</th><th class="num">Price ($)</th><th class="num">Cost ($)</th><th class="num">Profit</th><th class="num">Market</th><th>Listed</th><th></th></tr></thead>
         <tbody id="invRows"></tbody></table></div>
       <div class="pager"><span class="muted" id="invCount"></span><span class="row"><button type="button" id="prevInv">Previous</button><button type="button" id="nextInv">Next</button></span></div>
       <p class="muted" style="margin:0">Unticking Listed hides a card from the shop without deleting it. Changes are saved per row with the Save button. Cost is private and never shown to customers.</p>
