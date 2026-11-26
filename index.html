@@ -298,6 +298,136 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
   .tile{min-height:92px;padding:.9rem}.tile b{font-size:1.25rem}.tile span{font-size:.8rem}
 }
+
+/* ---- UI polish (dark and gold, same identity) ---- */
+:root{--deep:#14110e;--glow:rgba(232,185,49,.28);--shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.28)}
+body{background:radial-gradient(900px 420px at 85% -120px,rgba(232,185,49,.10),transparent 70%),radial-gradient(800px 500px at -10% 40%,rgba(138,140,255,.05),transparent 70%),var(--bg);background-attachment:fixed}
+.announce{background:linear-gradient(90deg,#2b2723,#35301f,#2b2723);color:var(--gold2);letter-spacing:.02em}
+.top{background:rgba(31,28,25,.86);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px)}
+nav a{transition:color .15s}
+nav a[aria-current="page"]{box-shadow:0 3px 0 var(--gold);padding-bottom:.35rem}
+.hero{padding:3rem 0 4.5rem;background:radial-gradient(50% 60% at 26% 45%,rgba(232,185,49,.20),transparent 70%),radial-gradient(40% 50% at 85% 20%,rgba(255,110,199,.07),transparent 70%)}
+.btn{box-shadow:0 2px 0 rgba(0,0,0,.25),0 8px 22px rgba(232,185,49,.18);transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover:not([disabled]){transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 2px 0 rgba(0,0,0,.25),0 12px 28px rgba(232,185,49,.3)}
+.btn.ghost{box-shadow:none}.btn.ghost:hover:not([disabled]){background:rgba(232,185,49,.1);box-shadow:none}
+.btn[disabled]{box-shadow:none}
+section{padding:4rem 0}
+h2{letter-spacing:.005em}
+h2::after{content:"";display:block;width:52px;height:4px;border-radius:2px;margin-top:.55rem;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.pghead h1.ph::after,.doc h2::after,.hellotxt h2::after,.signwrap h2::after,.card h3::after,.grp::after{content:none}
+.sub{font-size:1.05rem}
+.chip,.subtabs a{transition:border-color .15s,background .15s,transform .1s}
+.chip:hover:not([aria-pressed="true"]){border-color:var(--gold);background:#352f27}
+.chip[aria-pressed="true"],.subtabs a[aria-current="page"]{box-shadow:0 4px 14px var(--glow)}
+.toolbar input[type=search],select,input,textarea{transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,185,49,.25)}
+input[type=search]{padding-left:2.5rem;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23cdc3a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat .85rem 50%}
+.tile{transition:transform .2s,box-shadow .2s,filter .2s;box-shadow:var(--shadow);min-height:150px}
+.tile:hover{transform:translateY(-4px);filter:brightness(1.12);box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 24px var(--glow)}
+.item{display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s;box-shadow:var(--shadow)}
+.item:hover{transform:translateY(-4px);border-color:rgba(232,185,49,.55);box-shadow:0 16px 36px rgba(0,0,0,.45),0 0 22px rgba(232,185,49,.14)}
+.item .face{box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.item h3{font-size:1rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.item .price{font-size:1.2rem;font-family:var(--display);font-style:italic;font-weight:800;letter-spacing:.01em;margin-top:.5rem}
+.item .price .low{font-family:var(--body);font-style:normal;color:#ff9f7a;background:rgba(255,120,80,.12);padding:.1rem .5rem;border-radius:999px;font-size:.72rem}
+.item .add{margin-top:auto;box-shadow:none}
+.item .price+.add,.item p+.price{margin-bottom:0}
+.item .btn.add{margin-top:.8rem}
+.card{box-shadow:var(--shadow);border-radius:16px}
+.banner{border-radius:14px;background:linear-gradient(135deg,#3a2f17,#2b2723)}
+.cartgrid>div:first-child{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:.4rem 1.4rem;box-shadow:var(--shadow)}
+.cartgrid>div:first-child:empty{display:none}
+.cartgrid>.card{position:sticky;top:5.5rem}
+.line:last-child{border-bottom:0}
+.line b{font-size:1.05rem}
+.qb{transition:background .15s,border-color .15s}.qb:hover{background:#3a342d}
+.row.total{font-size:1.25rem;color:var(--gold2)}
+.coupon{border-top:1px dashed var(--line)}
+.paybtn{border-radius:999px}
+.hello{box-shadow:var(--shadow)}
+.ord{transition:border-color .2s}.ord:hover{border-color:rgba(232,185,49,.4)}
+.stat{background:rgba(232,185,49,.1)}
+.trk{background:var(--deep)}
+.restock,.wantlist{box-shadow:var(--shadow)}
+.qa{transition:background .15s}.qa:hover{background:rgba(255,255,255,.02)}
+footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
+.soc{transition:border-color .15s,background .15s,transform .15s}.soc:hover{transform:translateY(-2px)}
+@media (max-width:820px){
+  section{padding:2.6rem 0}
+  .hero{padding:1.5rem 0 3rem}
+  .cartgrid>.card{position:static}
+  .cartgrid>div:first-child{padding:.2rem 1rem}
+  .item .price{font-size:1.05rem}
+  .item h3{min-height:2.6em}
+  .tile{min-height:100px}
+}
+@media (prefers-reduced-motion:reduce){.item,.tile,.btn{transition:none}.item:hover,.tile:hover,.btn:hover{transform:none}}
+
+/* home: featured game */
+.feat{display:grid;grid-template-columns:1.05fr 1fr;gap:1.2rem;align-items:stretch}
+.featmain{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:.5rem;min-height:300px;padding:2rem;border-radius:20px;text-decoration:none;border:2px solid transparent;background:radial-gradient(70% 90% at 15% 0%,rgba(232,185,49,.28),transparent 70%),linear-gradient(#14110e,#2b2723) padding-box,var(--holo) border-box;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.featmain:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(0,0,0,.45),0 0 26px var(--glow)}
+.featmain .eyebrow{align-self:flex-start;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--goldink);background:linear-gradient(180deg,var(--gold2),var(--gold));padding:.25rem .8rem;border-radius:999px;margin-bottom:auto}
+.featmain b{font-family:var(--display);font-style:italic;font-weight:800;font-size:clamp(2.8rem,6vw,4.2rem);line-height:.95;color:var(--gold2)}
+.featmain .featsub{color:var(--muted);max-width:26rem}
+.featmain .btn{align-self:flex-start;margin-top:.6rem}
+.featcats{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.cat{position:relative;display:flex;flex-direction:column;justify-content:center;gap:.15rem;padding:1rem 2.6rem 1rem 1.1rem;min-height:84px;border-radius:14px;text-decoration:none;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s}
+.cat:nth-child(5){grid-column:1/-1}
+.cat b{font-family:var(--display);font-style:italic;font-weight:800;font-size:1.35rem;line-height:1.1;color:var(--gold2)}
+.cat span{color:var(--muted);font-size:.85rem}
+.cat i{position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-style:normal;color:var(--gold);font-size:1.3rem;transition:transform .2s}
+.cat:hover{transform:translateY(-3px);border-color:rgba(232,185,49,.6);box-shadow:0 14px 30px rgba(0,0,0,.4),0 0 18px rgba(232,185,49,.14)}
+.cat:hover i{transform:translate(4px,-50%)}
+@media (max-width:820px){.feat{grid-template-columns:minmax(0,1fr)}.featmain{min-height:230px;padding:1.4rem}.featcats{gap:.6rem}.cat{padding:.8rem 2rem .8rem .9rem;min-height:76px}.cat b{font-size:1.15rem}.cat span{font-size:.78rem}.cat i{right:.7rem}}
+@media (prefers-reduced-motion:reduce){.featmain,.cat,.cat i{transition:none}.featmain:hover,.cat:hover{transform:none}}
+
+/* home: made to order */
+.mto{display:grid;grid-template-columns:1.05fr 1fr;gap:1.2rem;align-items:stretch}
+.mtomain{display:flex;flex-direction:column;gap:1.3rem;padding:2rem;border-radius:20px;border:1px solid var(--line);background:radial-gradient(80% 100% at 100% 0%,rgba(232,185,49,.18),transparent 70%),var(--surface);box-shadow:var(--shadow)}
+.mtomain .eyebrow{align-self:flex-start;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);border:1px solid var(--gold);padding:.25rem .8rem;border-radius:999px}
+.mtomain .btn{align-self:flex-start;margin-top:auto}
+.mtosteps{list-style:none;margin:0;padding:0;display:grid;gap:1rem;counter-reset:m}
+.mtosteps li{counter-increment:m;display:grid;grid-template-columns:2.4rem 1fr;column-gap:.9rem;align-items:center}
+.mtosteps li::before{content:counter(m);grid-row:1/3;width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-style:italic;font-weight:800;font-size:1.3rem;color:var(--goldink);background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.mtosteps b{font-family:var(--display);font-style:italic;font-weight:800;font-size:1.35rem;line-height:1.1;color:var(--gold2)}
+.mtosteps span{color:var(--muted);font-size:.92rem}
+.mtocats{display:grid;gap:.8rem;grid-template-rows:repeat(3,1fr)}
+.mtocats .cat{min-height:96px}
+@media (max-width:820px){.mto{grid-template-columns:minmax(0,1fr)}.mtomain{padding:1.4rem}.mtocats{grid-template-rows:none;gap:.6rem}.mtocats .cat{min-height:76px}}
+
+/* home: other sections */
+.bico{display:inline-grid;place-items:center;width:3rem;height:3rem;border-radius:14px;color:var(--goldink);background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 6px 16px rgba(232,185,49,.25);flex:none}
+.band{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;padding:2rem;border-radius:20px;border:1px solid rgba(232,185,49,.45);background:radial-gradient(70% 140% at 0% 0%,rgba(232,185,49,.22),transparent 65%),var(--surface);box-shadow:var(--shadow)}
+.bandtxt{display:flex;gap:1.1rem;align-items:center}
+.bandtxt h2{margin:0 0 .3rem;font-size:clamp(1.8rem,3.5vw,2.4rem)}.bandtxt h2::after{content:none}
+.band form{max-width:none;gap:.4rem}.band>*{min-width:0}
+.more{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+.mcard{display:flex;flex-direction:column;gap:.5rem;padding:1.5rem;border-radius:18px;text-decoration:none;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s;min-width:0}
+.mcard .bico{margin-bottom:.4rem}
+.mcard b{font-family:var(--display);font-style:italic;font-weight:800;font-size:1.65rem;line-height:1.05;color:var(--gold2)}
+.mcard>span:not(.bico){color:var(--muted)}
+.mcard .go{margin-top:auto;padding-top:.8rem;font-style:normal;font-weight:700;color:var(--gold2)}
+.mcard .go em{font-style:normal;display:inline-block;transition:transform .2s}
+.mcard:hover{transform:translateY(-4px);border-color:rgba(232,185,49,.6);box-shadow:0 16px 36px rgba(0,0,0,.45),0 0 22px rgba(232,185,49,.14)}
+.mcard:hover .go em{transform:translateX(5px)}
+.mcard.hot{border-color:rgba(232,185,49,.5);background:radial-gradient(90% 80% at 100% 0%,rgba(232,185,49,.18),transparent 70%),var(--surface)}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.trust>*{display:flex;flex-direction:column;gap:.35rem;padding:1.2rem;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-decoration:none;min-width:0}
+.trust .bico{width:2.6rem;height:2.6rem;border-radius:12px;margin-bottom:.4rem}
+.trust b{font-weight:700;color:var(--gold2);font-size:1.05rem}
+.trust span:not(.bico){color:var(--muted);font-size:.92rem}
+.trust a{transition:border-color .2s,transform .2s}.trust a:hover{border-color:rgba(232,185,49,.6);transform:translateY(-3px)}
+.revhead{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.6rem}
+.revhead h2{margin-bottom:.5rem}
+.emptyrev{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1.4rem 1.6rem}
+.emptyrev p{margin:0;color:var(--muted);flex:1 1 16rem}
+.emptyrev .stars{font-size:1.5rem}
+.follow{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;padding:1.8rem 2rem;border-radius:20px;border:1px solid var(--line);background:radial-gradient(60% 150% at 100% 50%,rgba(138,140,255,.10),transparent 70%),var(--surface);box-shadow:var(--shadow)}
+.follow h2{margin-bottom:.4rem}
+@media (max-width:900px){.more{grid-template-columns:minmax(0,1fr)}.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.band{grid-template-columns:minmax(0,1fr);padding:1.4rem;gap:1.2rem}.follow{padding:1.4rem}}
+@media (max-width:480px){.trust{grid-template-columns:minmax(0,1fr)}.bandtxt{align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){.mcard,.trust a,.mcard .go em{transition:none}.mcard:hover,.trust a:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -315,7 +445,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
         <li><a href="#/custom" data-nav="custom">Custom Products</a></li>
         <li><a href="#/sell" data-nav="sell">Sell &amp; Trade</a></li>
         <li class="has-sub"><a href="#/about" data-nav="about">About</a>
-          <div class="menu"><ul><li><a href="#/about">About Us</a></li><li><a href="#/faq">FAQ</a></li><li><a href="#/returns">Returns &amp; Refunds</a></li></ul></div></li>
+          <div class="menu"><ul><li><a href="#/about">About Us</a></li><li><a href="#/faq">FAQ</a></li><li><a href="#/returns">Refund Policy</a></li></ul></div></li>
         <li><a href="#/contact" data-nav="contact">Contact</a></li>
       </ul>
     </nav>
@@ -343,8 +473,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
   </div>
   <section>
     <div class="wrap">
-      <h2>Shop by game</h2>
-      <p class="sub">Pick a game to see singles, booster boxes, bundles and sealed product.</p>
+      <h2>Shop Pokémon</h2>
+      <p class="sub">Browse by type. More games are coming soon.</p>
       <div class="tiles" id="homeTiles"></div>
     </div>
   </section>
@@ -352,20 +482,30 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
     <div class="wrap">
       <h2>Made to order</h2>
       <p class="sub">Custom deck boxes, card caddys and bulk boxes, designed with you from a 3D model.</p>
-      <div class="tiles">
-        <a class="tile" href="#/custom"><b>Deck boxes</b><span>Your colors, name or artwork</span></a>
-        <a class="tile" href="#/custom"><b>Card caddys</b><span>Decks, dice and tokens in one place</span></a>
-        <a class="tile" href="#/custom"><b>Bulk boxes</b><span>Store and sort big collections</span></a>
+      <div class="mto">
+        <div class="mtomain">
+          <span class="eyebrow">Custom work</span>
+          <ol class="mtosteps">
+            <li><b>Share your idea</b><span>Colors, name, artwork. Photos help.</span></li>
+            <li><b>Approve the 3D design</b><span>We send a model and a quote.</span></li>
+            <li><b>We make and ship it</b><span>Built to order, just for you.</span></li>
+          </ol>
+          <a class="btn" href="#/custom">Request a custom piece</a>
+        </div>
+        <div class="mtocats">
+          <a class="cat" href="#/custom"><b>Deck boxes</b><span>Your colors, name or artwork</span><i aria-hidden="true">&rarr;</i></a>
+          <a class="cat" href="#/custom"><b>Card caddys</b><span>Decks, dice and tokens in one place</span><i aria-hidden="true">&rarr;</i></a>
+          <a class="cat" href="#/custom"><b>Bulk boxes</b><span>Store and sort big collections</span><i aria-hidden="true">&rarr;</i></a>
+        </div>
       </div>
-      <p style="margin-top:1.5rem"><a class="btn" href="#/custom">Request a custom piece</a></p>
     </div>
   </section>
   <section id="restock">
     <div class="wrap">
-      <div class="card restock">
-        <div>
-          <h2>Get restock alerts</h2>
-          <p class="sub" style="margin:0">Leave your email and we will tell you when new stock arrives.</p>
+      <div class="band">
+        <div class="bandtxt"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+          <div><h2>Get restock alerts</h2>
+          <p class="sub" style="margin:0">Leave your email and we will tell you when new stock arrives.</p></div>
         </div>
         <form data-form data-label="Restock alert signup" data-ok="You are on the list. We will email you when new stock arrives.">
           <input type="hidden" name="message" value="Please add me to the restock alerts list.">
@@ -380,16 +520,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
     </div>
   </section>
   <section>
-    <div class="wrap cols">
-      <div class="card"><h3>Accessories</h3><p>Sleeves, deck boxes, binders, toploaders and playmats to protect what you pull.</p><a class="btn ghost" href="#/accessories">Shop accessories</a></div>
-      <div class="card"><h3>Sell &amp; Trade</h3><p>Got a binder or a whole collection? Get an offer in cash or trade credit.</p><a class="btn ghost" href="#/sell">Get an offer</a></div>
-    </div>
-  </section>
-  <section>
     <div class="wrap">
-      <div class="card wantlist">
-        <div><h3>Can&rsquo;t find a card?</h3><p>Tell us what you are looking for and we will help track it down.</p></div>
-        <a class="btn" href="#/contact">Send a want list</a>
+      <h2>More ways to shop</h2>
+      <p class="sub">Protect what you pull, turn your collection into cash, or let us hunt for you.</p>
+      <div class="more">
+        <a class="mcard" href="#/accessories"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><b>Accessories</b><span>Sleeves, deck boxes, binders, toploaders and playmats.</span><i class="go">Shop accessories <em aria-hidden="true">&rarr;</em></i></a>
+        <a class="mcard hot" href="#/sell"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><b>Sell &amp; Trade</b><span>Got a binder or a whole collection? Get an offer in cash or trade credit.</span><i class="go">Get an offer <em aria-hidden="true">&rarr;</em></i></a>
+        <a class="mcard" href="#/contact"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><b>Can&rsquo;t find a card?</b><span>Tell us what you are looking for and we will help track it down.</span><i class="go">Send a want list <em aria-hidden="true">&rarr;</em></i></a>
       </div>
     </div>
   </section>
@@ -397,29 +534,31 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
     <div class="wrap">
       <h2>Shop with confidence</h2>
       <p class="sub">Clear policies and a real person to talk to.</p>
-      <div class="tiles">
-        <a class="tile" href="#/returns"><b>Clear returns</b><span>Read our return and refund policy</span></a>
-        <a class="tile" href="#/faq"><b>Straight answers</b><span>Browse the FAQ</span></a>
-        <a class="tile" href="#/contact"><b>Talk to a person</b><span>Send us a message</span></a>
+      <div class="trust">
+        <div><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><b>Secure checkout</b><span>Card payments are handled by Square.</span></div>
+        <div><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span><b>Track your order</b><span>See status and tracking in your account.</span></div>
+        <a href="#/contact"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><b>Talk to a person</b><span>Send us a message anytime.</span></a>
+        <a href="#/returns"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><b>Clear policies</b><span>All sales are final. Read the details.</span></a>
       </div>
     </div>
   </section>
   <section>
     <div class="wrap">
-      <h2>Customer reviews</h2>
-      <p class="sub">Feedback from people who bought from us or sold us cards.</p>
+      <div class="revhead"><div><h2>Customer reviews</h2>
+      <p class="sub" style="margin:0">Feedback from people who bought from us or sold us cards.</p></div>
+      <a class="btn ghost" href="#/review">Leave a review</a></div>
       <div id="reviewsList"></div>
-      <p style="margin-top:1.2rem"><a class="btn ghost" href="#/review">Leave a review</a></p>
     </div>
   </section>
   <section>
     <div class="wrap">
-      <h2>Follow along</h2>
-      <p class="sub">Follow us for updates and new arrivals.</p>
-      <div class="bigsocs">
+      <div class="follow">
+        <div><h2>Follow along</h2><p class="sub" style="margin:0">Follow us for updates and new arrivals.</p></div>
+        <div class="bigsocs">
         <a class="soc" href="https://www.instagram.com/guimararestcg/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @guimararestcg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".7" fill="currentColor"/></svg></a>
         <a class="soc" href="https://www.tiktok.com/@guimararestcg" target="_blank" rel="noopener noreferrer" aria-label="TikTok: @guimararestcg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.3 5 4.6"/></svg></a>
         <a class="btn ghost" href="https://linktr.ee/guimararestcg" target="_blank" rel="noopener noreferrer">Linktree</a>
+      </div>
       </div>
     </div>
   </section>
@@ -534,7 +673,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
   <div class="wrap">
     <div class="pghead"><h1 class="ph" tabindex="-1">About Us</h1><p class="sub">A new trading card shop that buys, sells and trades.</p></div>
     <div class="doc">
-      <p>GuimaRares &amp; Holos opened in 2026 for people who love trading cards. We carry singles, booster boxes, booster bundles and sealed product across the games people play most, along with accessories and custom-made pieces like deck boxes, caddys and bulk boxes.</p>
+      <p>GuimaRares &amp; Holos opened in 2026 for people who love trading cards. We carry singles, booster boxes, booster bundles and sealed product starting with Pokémon, along with accessories and custom-made pieces like deck boxes, caddys and bulk boxes.</p>
       <h2>What we stand for</h2>
       <p><b>Fair deals.</b> We quote clear prices, whether you are buying a single or selling a whole collection.</p>
       <p><b>Honest condition.</b> We describe cards as they are, so what arrives matches what you saw.</p>
@@ -550,41 +689,31 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
     <div class="pghead"><h1 class="ph" tabindex="-1">FAQ</h1><p class="sub">Quick answers to common questions.</p></div>
     <div class="doc">
       <details class="qa"><summary>Do you have a physical store?</summary><p>Not at this time currently we are online only.</p></details>
-      <details class="qa"><summary>What do you sell?</summary><p>Singles, booster boxes, booster bundles and sealed product for Pokémon, One Piece, Magic: The Gathering, Yu-Gi-Oh!, Riftbound and other popular games. We also sell accessories and custom products.</p></details>
+      <details class="qa"><summary>What do you sell?</summary><p>Singles, booster boxes, booster bundles and sealed product for Pokémon right now, with more games coming soon. We also sell accessories and custom products.</p></details>
       <details class="qa"><summary>How do I buy something I see in the shop?</summary><p>Click <b>Buy now</b> on a product to pay securely through Square. You do not need an account. If something is out of stock, sign up for restock alerts on the <a href="#/home">home page</a>.</p></details>
-      <details class="qa"><summary>How do you describe card condition?</summary><p>Each single is listed with a condition such as Near Mint or Lightly Played. If a card does not match its description, see our <a href="#/returns">return and refund policy</a>.</p></details>
+      <details class="qa"><summary>How do you describe card condition?</summary><p>Each single is listed with a condition such as Near Mint or Lightly Played. Please check the condition and photos before you buy. See our <a href="#/returns">refund policy</a>.</p></details>
       <details class="qa"><summary>Do you buy collections?</summary><p>Yes. Send us a list on the <a href="#/sell">Sell &amp; Trade</a> page, and photos on Instagram if you have them and we will reply with an offer.</p></details>
       <details class="qa"><summary>What is the difference between cash and trade credit?</summary><p>Cash is paid to you for your cards. Trade credit goes toward anything in the shop, and it pays more than cash.</p></details>
       <details class="qa"><summary>Can you make a custom deck box, caddy or bulk box?</summary><p>Yes. Share your idea on the <a href="#/custom">Custom Products</a> page, and send photos on Instagram. We build a 3D model and a quote for your approval before making anything.</p></details>
-      <details class="qa"><summary>Can I return something?</summary><p>In many cases, yes. Our <a href="#/returns">Returns &amp; Refunds</a> page has the details.</p></details>
+      <details class="qa"><summary>Can I return something?</summary><p>No. Every sale is final, with no returns, refunds or exchanges. Please check the condition and photos before you buy. Details are on our <a href="#/returns">Refund Policy</a> page.</p></details>
       <details class="qa"><summary>Are you affiliated with the game publishers?</summary><p>No. We are an independent shop. All game and card names belong to their owners.</p></details>
       <details class="qa"><summary>I cannot find the card I am looking for.</summary><p>Ask us on the <a href="#/contact">Contact</a> page. We can search for it.</p></details>
     </div>
   </div>
 </div>
 
-<div class="pg" id="pg-returns" data-title="Returns &amp; Refunds" hidden>
+<div class="pg" id="pg-returns" data-title="Refund Policy" hidden>
   <div class="wrap">
-    <div class="pghead"><h1 class="ph" tabindex="-1">Returns &amp; Refunds</h1><p class="sub">Last updated November 14, 2026</p></div>
+    <div class="pghead"><h1 class="ph" tabindex="-1">Refund Policy</h1><p class="sub">Last updated November 26, 2026</p></div>
     <div class="doc">
-      <div class="card"><h3>The short version</h3>
-        <p>If something is not right, tell us through the <a href="#/contact">Contact</a> page and we will make it right. Here is how it works for each kind of purchase.</p></div>
-      <h2>Sealed product</h2>
-      <p>You can return sealed product within 14 days of delivery if it is unopened, unaltered and in its original condition.</p>
-      <h2>Singles</h2>
-      <p>If a card does not match the condition we listed, contact us within 7 days of delivery. We will offer a refund or a replacement. Cards must be returned in the same condition we sent them.</p>
-      <h2>Accessories</h2>
-      <p>Unused accessories in their original packaging can be returned within 14 days of delivery.</p>
-      <h2>Custom products</h2>
-      <p>Custom pieces are made to order from a design you approve, so they cannot be returned or refunded. If your piece arrives damaged or does not match the approved design, contact us within 7 days and we will fix it or refund you.</p>
-      <h2>Damaged or wrong items</h2>
-      <p>If your order arrives damaged, or you received the wrong item, contact us within 7 days of delivery with photos. We will replace it or refund you, and we cover return shipping.</p>
-      <h2>How to start a return</h2>
-      <p>Contact us with your name, what you ordered and the reason. We will reply with return instructions. Please do not send anything back before we confirm.</p>
-      <h2>Refunds</h2>
-      <p>Once we receive and check your return, we refund the item price to your original payment method. Refunds usually take 5 to 10 business days to appear, depending on your bank. Unless the return is our error, shipping costs are not refunded and return shipping is paid by you.</p>
+      <div class="card"><h3>All sales are final</h3>
+        <p>Every sale is final. We do not accept returns or offer refunds or exchanges on any item, including singles, sealed product, accessories and custom pieces. Please check the listing, condition and photos before you buy. If you have a question first, use the <a href="#/contact">Contact</a> page and we are happy to help.</p></div>
       <h2>Cancellations</h2>
-      <p>Contact us before your order ships and we will cancel it for a full refund.</p>
+      <p>Orders cannot be cancelled, changed or refunded once they are placed. Please review your cart and shipping address before you pay.</p>
+      <h2>Damage in shipping</h2>
+      <p>We pack every order carefully. Once a package is handed to the carrier, any shipping issue is between you and the carrier. Please check your package when it arrives.</p>
+      <h2>Custom products</h2>
+      <p>Custom pieces are made to order from a design you approve, so they are final once production starts.</p>
       <h2>Cards you sell or trade to us</h2>
       <p>Offers are confirmed after we inspect your cards. If you decline a revised offer, we will return your cards.</p>
     </div>
@@ -601,7 +730,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
       <h2>Accounts and order history</h2>
       <p>You never need an account to buy from us. If you choose to sign in with Google, we receive your name and email address from Google (never your Google password) and store them with your order history (items, totals, shipping address, status and tracking number) so you can view your orders. Sign-in is provided by third-party services, Google and Supabase. You can ask us to delete your account and the data tied to it through our <a href="#/contact">Contact</a> page, except where we must keep records for tax or legal reasons.</p>
       <h2>How we use it</h2>
-      <p>We use your information to reply to you, prepare offers and quotes, process and ship orders, handle returns, and improve the site. We send marketing emails only if you ask to receive them, and every such email will include a way to unsubscribe.</p>
+      <p>We use your information to reply to you, prepare offers and quotes, process and ship orders, handle order issues, and improve the site. We send marketing emails only if you ask to receive them, and every such email will include a way to unsubscribe.</p>
       <h2>Who we share it with</h2>
       <p>We do not sell your personal information. We share it only with service providers who help us run the business, such as payment, shipping, email and website services, and only as needed for them to do their job. We may also share it when the law requires.</p>
       <h2>How long we keep it</h2>
@@ -629,8 +758,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
       <p>We work to describe and photograph items accurately, including card condition. Colors may look different on your screen. If we make an error in a price or description, we may correct it and cancel the affected order with a full refund.</p>
       <h2>Orders and payment</h2>
       <p>We may decline or cancel an order for reasons such as stock errors, suspected fraud or pricing mistakes. Payments are processed by third-party payment providers, and you agree to give accurate payment information.</p>
-      <h2>Returns and refunds</h2>
-      <p>See our <a href="#/returns">Returns &amp; Refunds</a> policy.</p>
+      <h2>Refunds</h2>
+      <p>All sales are final. See our <a href="#/returns">Refund Policy</a>.</p>
       <h2>Custom products</h2>
       <p>Custom pieces are made after you approve the design and quote. You confirm that any artwork or images you send are yours to use, or that you have permission. We may decline requests that use content we are not allowed to reproduce.</p>
       <h2>Selling and trading to us</h2>
@@ -694,7 +823,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
     <div><b class="fbrand">GuimaRares &amp; Holos</b><p>We buy, sell and trade trading cards.</p>
       <p>Online only</p>
       <p class="socs">Follow us <a class="soc" href="https://www.instagram.com/guimararestcg/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @guimararestcg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".7" fill="currentColor"/></svg></a><a class="soc" href="https://www.tiktok.com/@guimararestcg" target="_blank" rel="noopener noreferrer" aria-label="TikTok: @guimararestcg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.3 5 4.6"/></svg></a><a href="https://linktr.ee/guimararestcg" target="_blank" rel="noopener noreferrer">Linktree</a></p></div>
-    <div><b>Help</b><ul><li><a href="#/faq">FAQ</a></li><li><a href="#/returns">Returns &amp; Refunds</a></li><li><a href="#/sell">Sell &amp; Trade</a></li><li><a href="#/contact">Contact</a></li></ul></div>
+    <div><b>Help</b><ul><li><a href="#/faq">FAQ</a></li><li><a href="#/returns">Refund Policy</a></li><li><a href="#/sell">Sell &amp; Trade</a></li><li><a href="#/contact">Contact</a></li></ul></div>
     <div><b>Company</b><ul><li><a href="#/about">About Us</a></li><li><a href="#/privacy">Privacy Policy</a></li><li><a href="#/terms">Terms of Service</a></li></ul></div>
   </div>
   <div class="wrap copy">© 2026 GuimaRares &amp; Holos. Not affiliated with any game publisher. All card names belong to their owners.</div>
@@ -702,12 +831,15 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 
 <script>
 (function(){
-  var games=[
+  // Games shown in the shop. Right now only Pokemon. To bring a game back, add its id to SHOWN (for example ["pokemon","magic"]).
+  var SHOWN=["pokemon"];
+  var ALL_GAMES=[
     {id:"pokemon",n:"Pokémon"},{id:"onepiece",n:"One Piece"},{id:"magic",n:"Magic: The Gathering"},
     {id:"yugioh",n:"Yu-Gi-Oh!"},{id:"riftbound",n:"Riftbound"},{id:"lorcana",n:"Disney Lorcana"},
     {id:"dbs",n:"Dragon Ball Super"},{id:"digimon",n:"Digimon"},{id:"swu",n:"Star Wars: Unlimited"},
     {id:"fab",n:"Flesh and Blood"},{id:"other",n:"Other TCGs"}
   ];
+  var games=ALL_GAMES.filter(function(g){return SHOWN.indexOf(g.id)>=0});
   var singles=[["Sample rare single","Near Mint","$6.00"],["Sample chase single","Near Mint","$24.00"],["Sample foil single","Lightly Played","$12.50"]];
   var sealed=[["Sample booster box","Sealed","$119.00"],["Sample booster pack","Sealed","$5.00"]];
   var acc=[
@@ -731,7 +863,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
   // with dashes between words, no accents). Value = most a customer can buy in one order.
   // A product that is not listed here shows Out of stock. The server (Cloudflare Worker) has its own price list,
   // and prices are always checked there, so changing a price here alone never changes what a customer is charged.
-  var STOCK={/*TEST-START*/"test-item-not-for-sale":5/*TEST-END*/};
+  var STOCK={};
   function slug(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
   function isInStock(name){return STOCK[slug(name)]>0}
   // Inventory (products table in Supabase). When connected, the shop is built from it. Otherwise the sample lists are shown.
@@ -761,8 +893,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
   $("menu").innerHTML='<li><a href="#/shop">All products</a></li>'+games.map(function(g){return '<li class="sub2"><a href="#/shop/'+g.id+'">'+g.n+'</a><ul class="fly">'+secsFor(g).map(function(s){return '<li><a href="#/shop/'+g.id+'/'+s.id+'">'+s.n+'</a></li>'}).join("")+'</ul></li>'}).join("");
   }
   buildMenu();
-  $("homeTiles").innerHTML=games.map(function(g){return '<a class="tile" href="#/shop/'+g.id+'"><b>'+g.n+'</b><span>Singles &amp; sealed</span></a>'}).join("");
-  $("sellGame").innerHTML=games.map(function(g){return '<option>'+g.n+'</option>'}).join("");
+  if(games.length===1){
+    var g0=games[0],blurb={singles:"Chase cards and everyday pulls",etb:"Elite Trainer Boxes",boxes:"Full sealed boxes",bundles:"Multi-pack bundles",sealed:"Tins, collections and more"};
+    $("homeTiles").className="feat";
+    $("homeTiles").innerHTML='<a class="featmain" href="#/shop/'+g0.id+'"><span class="eyebrow">Now stocking</span><b>'+g0.n+'</b><span class="featsub">Singles, sealed product and more. Fresh stock added often.</span><span class="btn">Shop all '+g0.n+'</span></a>'
+      +'<div class="featcats">'+secsFor(g0).map(function(x){var nm=x.n.replace(/ \(.*\)/,"");return '<a class="cat" href="#/shop/'+g0.id+'/'+x.id+'"><b>'+nm+'</b><span>'+(blurb[x.id]||"")+'</span><i aria-hidden="true">&rarr;</i></a>'}).join("")+'</div>';
+  }else $("homeTiles").innerHTML=games.map(function(g){return '<a class="tile" href="#/shop/'+g.id+'"><b>'+g.n+'</b><span>Singles &amp; sealed</span></a>'}).join("");
+  $("sellGame").innerHTML=games.map(function(g){return '<option>'+g.n+'</option>'}).join("")+'<option>Other (tell us in the notes)</option>';
 
   // accessories
   var accCur="All",PAGE=24,pageN=1;
@@ -793,7 +930,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
     bundles:[["Sample booster bundle","Sealed","$24.00"],["Sample booster bundle","Sealed","$27.00"]],
     sealed:[["Sample collection box","Sealed","$39.00"],["Sample starter deck","Sealed","$14.00"],["Sample tin","Sealed","$22.00"]]
   };
-  var TEST_ITEMS=[/*TEST-START*/["TEST ITEM (not for sale)","Near Mint","$1.00"]/*TEST-END*/];
+  var TEST_ITEMS=[];
   function itemsFor(g,sid){
     if(INV.on)return INV.rows.filter(function(r){return r.game===g.id&&r.section===sid}).map(function(r){return [r.name,condStr(r),priceStr(r),r]});
     return (g.id==="pokemon"&&sid==="singles")?TEST_ITEMS.concat(secData[sid]):secData[sid];
@@ -1251,7 +1388,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
   function starsHtml(n,label){var s="";for(var i=1;i<=5;i++)s+='<span'+(i<=n?'':' class="off"')+'>\u2605</span>';return '<span class="stars" role="img" aria-label="'+label+'">'+s+'</span>'}
   function renderReviews(){
     var el=$("reviewsList");
-    if(!REVIEWS.length){el.innerHTML='<div class="card"><p style="margin:0">No reviews yet. Be the first to leave one.</p></div>';return}
+    if(!REVIEWS.length){el.innerHTML='<div class="card emptyrev"><span class="stars" role="img" aria-label="No ratings yet"><span class="off">\u2605</span><span class="off">\u2605</span><span class="off">\u2605</span><span class="off">\u2605</span><span class="off">\u2605</span></span><p>No reviews yet. Bought from us or sold us cards? Be the first to share how it went.</p></div>';return}
     var sum=0;REVIEWS.forEach(function(r){sum+=r.rating});var avg=sum/REVIEWS.length;
     el.innerHTML='<p class="avg">'+starsHtml(Math.round(avg),avg.toFixed(1)+" out of 5 stars")+'<b>'+avg.toFixed(1)+'</b> out of 5 from '+REVIEWS.length+(REVIEWS.length===1?' review':' reviews')+'</p>'
       +'<div class="tiles revs">'+REVIEWS.map(function(r){return '<article class="rev">'+starsHtml(r.rating,r.rating+" out of 5 stars")+'<p>'+esc(r.text)+'</p><small>'+esc(r.name)+(r.date?', '+esc(r.date):'')+'</small></article>'}).join("")+'</div>';
