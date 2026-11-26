@@ -496,6 +496,10 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
 .item.sold .btn.add{margin-top:auto}
 @media (max-width:820px){.toolbar input[type=search]{flex:1 1 100%}.toolbar select{flex:1 1 0;min-width:0}.item h3{min-height:0}}
 @media (max-width:820px){.toolbar select{flex:1.5 1 0}.chk{padding:.5rem .7rem;font-size:.95rem}}
+
+.setname{display:flex;align-items:baseline;gap:.7rem;margin:1.6rem 0 .8rem;font-family:var(--display);font-style:italic;font-weight:700;font-size:1.35rem;color:var(--ink)}
+.setname::before{content:"";width:.5rem;height:1.1rem;border-radius:2px;background:var(--gold);align-self:center}
+.grp+.setname{margin-top:.4rem}
 </style>
 </head>
 <body>
@@ -1060,6 +1064,27 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
     var cap=PAGE*pageN,part=list.slice(0,cap);
     return '<h2 class="grp">'+list.length+(list.length===1?' result':' results')+'</h2><div class="grid">'+part.map(function(x){return card(x.g.n,x.n,x.c,x.p,x.r)}).join("")+'</div>'+(list.length>cap?'<button class="btn ghost more" type="button" data-more="1">Show more ('+(list.length-cap)+' left)</button>':'');
   }
+  // Cards are grouped by set (A to Z, no-set items last) and sorted by card number inside each set.
+  function cardNum(r){var c=r&&r.card_number?String(r.card_number).trim():"",m=c.match(/\d+/);return m?parseInt(m[0],10)+(/^\d/.test(c)?0:1e6):1e9}
+  function sortBySet(items){
+    if(!items.length||!items[0][3])return items;
+    return items.slice().sort(function(a,b){
+      var x=a[3],y=b[3],sx=(x.set_name||"").trim().toLowerCase(),sy=(y.set_name||"").trim().toLowerCase();
+      if(sx!==sy){if(!sx)return 1;if(!sy)return -1;return sx<sy?-1:1}
+      var d=cardNum(x)-cardNum(y);if(d)return d;
+      return String(x.card_number||"").localeCompare(String(y.card_number||""),undefined,{numeric:true})||x.name.localeCompare(y.name);
+    });
+  }
+  function setGrid(g,items){
+    if(!items.length||!items[0][3]||!items.some(function(x){return x[3].set_name}))return '<div class="grid">'+items.map(function(x){return card(g.n,x[0],x[1],x[2],x[3])}).join("")+'</div>';
+    var out="",cur=null,open=false;
+    items.forEach(function(x){
+      var sn=(x[3].set_name||"").trim()||"Other";
+      if(sn!==cur){if(open)out+='</div>';cur=sn;open=true;out+='<h3 class="setname">'+esc(sn)+'</h3><div class="grid">'}
+      out+=card(g.n,x[0],x[1],x[2],x[3]);
+    });
+    return out+(open?'</div>':'');
+  }
   function renderShopBody(){
     var g=curGame,one=null;
     if(g){var secs=secsFor(g);for(var i=0;i<secs.length;i++)if(secs[i].id===curSec)one=secs[i]}
@@ -1076,7 +1101,7 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
         var items=itemsFor(g,s.id);
         if(INV.on&&!items.length)return "";
         any=true;if(items.length>cap)more=true;
-        return '<h2 class="grp">'+s.n+'</h2><div class="grid">'+items.slice(0,cap).map(function(x){return card(g.n,x[0],x[1],x[2],x[3])}).join("")+'</div>';
+        return '<h2 class="grp">'+s.n+'</h2>'+setGrid(g,sortBySet(items).slice(0,cap));
       }).join("");
       if(INV.on&&!any)html+='<p class="empty">Nothing listed here right now. <button class="linkbtn" type="button" data-goto="restock">Get restock alerts</button></p>';
       if(more)html+='<button class="btn ghost more" type="button" data-more="1">Show more</button>';
