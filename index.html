@@ -428,6 +428,74 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
 @media (max-width:900px){.more{grid-template-columns:minmax(0,1fr)}.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.band{grid-template-columns:minmax(0,1fr);padding:1.4rem;gap:1.2rem}.follow{padding:1.4rem}}
 @media (max-width:480px){.trust{grid-template-columns:minmax(0,1fr)}.bandtxt{align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){.mcard,.trust a,.mcard .go em{transition:none}.mcard:hover,.trust a:hover{transform:none}}
+
+/* inner pages */
+.pghead{margin-top:1.6rem;padding:2.2rem 2.2rem 2rem;border-radius:20px;border:1px solid var(--line);background:radial-gradient(80% 160% at 0% 0%,rgba(232,185,49,.16),transparent 65%),var(--surface);box-shadow:var(--shadow);margin-bottom:1.6rem}
+.pghead .sub{margin-bottom:0}
+.pg h1.ph{margin-bottom:.4rem}
+.pghead:has(.btns) .btns{margin-top:1.4rem!important}
+.steps{gap:1.1rem}
+.steps li{border:1px solid var(--line);border-radius:18px;padding:1.4rem 1.4rem 1.4rem;background:var(--surface);box-shadow:var(--shadow);position:relative}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;margin-bottom:.7rem;font-family:var(--display);font-style:italic;font-weight:800;font-size:1.3rem;color:var(--goldink);background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.steps h3{font-size:1.45rem;color:var(--gold2)}
+.formgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:1.4rem;align-items:start}
+.formgrid>*{min-width:0}
+.formcard{padding:1.8rem;border-radius:18px}
+.formcard form{max-width:none}
+.formcard.narrow{max-width:38rem}
+.aside h3{font-size:1.5rem}
+.ticks{list-style:none;margin:0 0 1.2rem;padding:0;display:grid;gap:.7rem}
+.ticks li{position:relative;padding-left:1.7rem;color:var(--ink)}
+.ticks li::before{content:"";position:absolute;left:0;top:.45rem;width:.9rem;height:.5rem;border-left:2.5px solid var(--gold);border-bottom:2.5px solid var(--gold);transform:rotate(-45deg) scale(.9)}
+.aside .formnote{margin-bottom:0}
+.more.two{grid-template-columns:1fr 1fr}
+.lede.big{font-size:1.25rem;line-height:1.65;color:var(--ink);max-width:46rem;margin:1.6rem 0 1rem}
+.trust.three{grid-template-columns:repeat(3,1fr)}
+.trust.three a{padding:1.4rem}
+.trust.three b{font-family:var(--display);font-style:italic;font-weight:800;font-size:1.45rem;color:var(--gold2)}
+.qa{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:.7rem;border-bottom:1px solid var(--line)}
+.qa[open]{border-color:rgba(232,185,49,.5);background:linear-gradient(180deg,#312b22,var(--surface))}
+.qa summary{font-size:1.05rem}
+.qa summary::after{display:grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(232,185,49,.12);flex:none}
+.band.slim{grid-template-columns:1fr auto;gap:1.2rem;padding:1.4rem 1.6rem;margin-top:1.6rem}
+.band.slim div{display:grid;gap:.2rem}.band.slim b{font-family:var(--display);font-style:italic;font-weight:800;font-size:1.5rem;color:var(--gold2)}
+.band.slim span{color:var(--muted)}
+.doc h2{margin-top:2.2rem;padding-top:1.3rem;border-top:1px solid var(--line)}
+.doc .card+h2{border-top:0;padding-top:0}
+@media (max-width:900px){.formgrid{grid-template-columns:minmax(0,1fr)}.more.two,.trust.three{grid-template-columns:minmax(0,1fr)}.pghead{padding:1.5rem 1.3rem;margin-top:1rem}.formcard{padding:1.2rem}.band.slim{grid-template-columns:minmax(0,1fr)}}
+.doc a.btn,.band a.btn{color:var(--goldink)}
+.doc a.btn.ghost{color:var(--gold2)}
+
+/* shop page */
+.toolbar{padding:.9rem 1rem;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:1.4rem;gap:.8rem}
+.toolbar input[type=search]{background-color:var(--deep);border-radius:999px}
+.toolbar select{border-radius:999px;background-color:var(--deep)}
+.chk{padding:.5rem .9rem;border:1.5px solid var(--line);border-radius:999px;background:var(--deep);cursor:pointer;transition:border-color .15s}
+.chk:has(input:checked){border-color:var(--gold);background:rgba(232,185,49,.12);color:var(--gold2)}
+#shopBody .subtabs{padding:.35rem;gap:.3rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;display:inline-flex;max-width:100%;margin-bottom:.4rem}
+#shopBody .subtabs a{border:0;background:transparent;padding:.5rem 1.05rem}
+#shopBody .subtabs a:hover{background:rgba(232,185,49,.1)}
+#shopBody .subtabs a[aria-current="page"]{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--goldink);box-shadow:0 3px 10px var(--glow)}
+.grp{display:flex;align-items:center;gap:.8rem}
+.grp::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.face{position:relative}
+.cond{position:absolute;top:.55rem;left:.55rem;z-index:1;font-family:var(--body);font-style:normal;font-weight:700;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--goldink);background:linear-gradient(180deg,var(--gold2),var(--gold));padding:.18rem .6rem;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.item p{min-height:1.4em}
+.item.sold{opacity:.62}.item.sold:hover{transform:none;box-shadow:var(--shadow);border-color:var(--line)}
+.item.sold .face{filter:grayscale(.7)}
+.item.sold .price{display:none}
+.item.sold .btn.add{margin-top:auto;background:#3a342d;border-color:var(--line);color:var(--muted)}
+#shopBody .band.slim{margin-top:2.2rem}
+@media (max-width:820px){.toolbar{padding:.7rem}#shopBody .subtabs{display:flex;border-radius:16px}.cond{font-size:.62rem;top:.4rem;left:.4rem}}
+
+.subtabs[hidden]{display:none}
+.item h3{min-height:0}
+.item p{min-height:0}
+.item .price{margin-top:auto;padding-top:.6rem}
+.item .btn.add{margin-top:.7rem}
+.item.sold .btn.add{margin-top:auto}
+@media (max-width:820px){.toolbar input[type=search]{flex:1 1 100%}.toolbar select{flex:1 1 0;min-width:0}.item h3{min-height:0}}
+@media (max-width:820px){.toolbar select{flex:1.5 1 0}.chk{padding:.5rem .7rem;font-size:.95rem}}
 </style>
 </head>
 <body>
@@ -581,7 +649,7 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
 
 <div class="pg" id="pg-accessories" data-title="Accessories" hidden>
   <div class="wrap">
-    <div class="pghead"><h1 class="ph" tabindex="-1">Accessories</h1><p class="sub">Sample listings to show the layout. Send me your real inventory and prices and I will swap them in.</p></div>
+    <div class="pghead"><h1 class="ph" tabindex="-1">Accessories</h1><p class="sub">Sleeves, deck boxes, binders, toploaders, playmats and more to protect what you pull.</p></div>
     <div class="chips" role="group" aria-label="Filter accessories" id="accChips"></div>
     <div class="grid" id="accGrid"></div>
   </div>
@@ -604,18 +672,22 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
     </ol>
     <h2 id="cForm" tabindex="-1" style="margin-top:3rem">Request something custom</h2>
     <p class="sub">Tell us what you would like. Photos help us get it right the first time.</p>
-    <form data-form>
+    <div class="formgrid">
+      <div class="card formcard"><form data-form>
       <label>Name<input name="name" required autocomplete="name"></label>
       <label>Email<input name="email" type="email" required autocomplete="email"></label>
       <label>What would you like made?<select name="kind"><option>Deck box</option><option>Card caddy</option><option>Custom bulk box</option><option>Something else</option></select></label>
       <label>Game or theme<input name="theme" placeholder="Example: Pokémon, a favorite character, team colors"></label>
       <label>Size or capacity<input name="size" placeholder="Example: holds 100 sleeved cards"></label>
       <label>Colors<input name="colors"></label>
-      <p class="formnote">Have photos or reference images? After you send this request, message them to us on <a href="https://www.instagram.com/guimararestcg/" target="_blank" rel="noopener noreferrer">Instagram</a> and mention your name.</p>
       <label>Details<textarea name="msg" rows="5" required placeholder="Anything else we should know, like names, artwork or how many you need"></textarea></label>
       <button class="btn" type="submit">Send request</button>
       <div class="note" role="status"></div>
-    </form>
+    </form></div>
+      <aside class="card aside"><h3>Helpful to include</h3>
+        <ul class="ticks"><li>What it is for (deck, dice, a whole collection)</li><li>Size or how many cards it should hold</li><li>Colors, names or artwork you want on it</li><li>How many you need</li></ul>
+        <p class="formnote">Have photos or reference images? After you send this request, message them to us on <a href="https://www.instagram.com/guimararestcg/" target="_blank" rel="noopener noreferrer">Instagram</a> and mention your name.</p></aside>
+    </div>
   </div>
 </div>
 
@@ -627,13 +699,14 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
       <li><h3>Get an offer</h3><p>We quote cash or trade credit. Credit pays more.</p></li>
       <li><h3>Ship them to us</h3><p>Mail us your cards.</p></li>
     </ol>
-    <div class="cols" style="margin-top:3rem">
-      <div class="card"><h3>Sell for cash</h3><p>Get paid for singles, sealed product or full collections.</p></div>
-      <div class="card"><h3>Trade for credit</h3><p>Put your cards toward anything in the shop.</p></div>
+    <div class="more two" style="margin-top:2.5rem">
+      <div class="mcard"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v.01M18 14v.01"/></svg></span><b>Sell for cash</b><span>Get paid for singles, sealed product or full collections.</span></div>
+      <div class="mcard hot"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><b>Trade for credit</b><span>Put your cards toward anything in the shop. Credit pays more than cash.</span></div>
     </div>
     <h2 style="margin-top:3rem">Start your offer</h2>
     <p class="sub">Fill this out and we will reply by email.</p>
-    <form data-form>
+    <div class="formgrid">
+      <div class="card formcard"><form data-form>
       <label>Name<input name="name" required autocomplete="name"></label>
       <label>Email<input name="email" type="email" required autocomplete="email"></label>
       <label>What do you want to do?<select name="kind"><option>Sell for cash</option><option>Trade for credit</option><option>Not sure yet</option></select></label>
@@ -641,22 +714,26 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
       <label>What do you have?<textarea name="msg" rows="4" required placeholder="Sets, rough count, any graded cards"></textarea></label>
       <button class="btn" type="submit">Send offer request</button>
       <div class="note" role="status"></div>
-    </form>
+    </form></div>
+      <aside class="card aside"><h3>What helps us quote fast</h3>
+        <ul class="ticks"><li>The sets or games and a rough count</li><li>Any graded cards or special rarities</li><li>Whether you want cash or trade credit</li><li>Photos of your best cards, if you have them</li></ul>
+        <p class="formnote">Offers are confirmed after we inspect your cards. If you decline a revised offer, we will return them.</p></aside>
+    </div>
   </div>
 </div>
 
 <div class="pg" id="pg-contact" data-title="Contact" hidden>
   <div class="wrap">
     <div class="pghead"><h1 class="ph" tabindex="-1">Contact</h1><p class="sub">Ask about a card, request a want-list search, or check on an order.</p></div>
-    <div class="cols">
-      <form data-form>
+    <div class="formgrid">
+      <div class="card formcard"><form data-form>
         <label>Name<input name="name" required autocomplete="name"></label>
         <label>Email<input name="email" type="email" required autocomplete="email"></label>
         <label>Message<textarea name="msg" id="contactMsg" rows="5" required></textarea></label>
         <button class="btn" type="submit">Send message</button>
         <div class="note" role="status"></div>
-      </form>
-      <div class="card">
+      </form></div>
+      <div class="card aside">
         <h3>Get in touch</h3>
         <p>Send us a message and we will reply by email.</p>
         <dl class="details">
@@ -672,14 +749,18 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
 <div class="pg" id="pg-about" data-title="About Us" hidden>
   <div class="wrap">
     <div class="pghead"><h1 class="ph" tabindex="-1">About Us</h1><p class="sub">A new trading card shop that buys, sells and trades.</p></div>
-    <div class="doc">
-      <p>GuimaRares &amp; Holos opened in 2026 for people who love trading cards. We carry singles, booster boxes, booster bundles and sealed product starting with Pokémon, along with accessories and custom-made pieces like deck boxes, caddys and bulk boxes.</p>
-      <h2>What we stand for</h2>
-      <p><b>Fair deals.</b> We quote clear prices, whether you are buying a single or selling a whole collection.</p>
-      <p><b>Honest condition.</b> We describe cards as they are, so what arrives matches what you saw.</p>
-      <p><b>Real help.</b> Looking for a specific card? Tell us and we will help track it down.</p>
-      <h2>Work with us</h2>
-      <p>Want to sell or trade? See <a href="#/sell">Sell &amp; Trade</a>. Want something made just for you? See <a href="#/custom">Custom Products</a>. Anything else, <a href="#/contact">contact us</a>.</p>
+    <p class="lede big">GuimaRares &amp; Holos opened in 2026 for people who love trading cards. We carry singles, booster boxes, booster bundles and sealed product starting with Pokémon, along with accessories and custom-made pieces like deck boxes, caddys and bulk boxes.</p>
+    <h2 class="grp">What we stand for</h2>
+    <div class="more">
+      <div class="mcard"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/></svg></span><b>Fair deals</b><span>We quote clear prices, whether you are buying a single or selling a whole collection.</span></div>
+      <div class="mcard"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><b>Honest condition</b><span>We describe cards as they are, so what arrives matches what you saw.</span></div>
+      <div class="mcard"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span><b>Real help</b><span>Looking for a specific card? Tell us and we will help track it down.</span></div>
+    </div>
+    <h2 class="grp">Work with us</h2>
+    <div class="trust three">
+      <a href="#/sell"><b>Sell &amp; Trade</b><span>Turn a binder or collection into cash or credit.</span></a>
+      <a href="#/custom"><b>Custom Products</b><span>Deck boxes, caddys and bulk boxes made for you.</span></a>
+      <a href="#/contact"><b>Contact us</b><span>Anything else, just ask.</span></a>
     </div>
   </div>
 </div>
@@ -690,7 +771,7 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
     <div class="doc">
       <details class="qa"><summary>Do you have a physical store?</summary><p>Not at this time currently we are online only.</p></details>
       <details class="qa"><summary>What do you sell?</summary><p>Singles, booster boxes, booster bundles and sealed product for Pokémon right now, with more games coming soon. We also sell accessories and custom products.</p></details>
-      <details class="qa"><summary>How do I buy something I see in the shop?</summary><p>Click <b>Buy now</b> on a product to pay securely through Square. You do not need an account. If something is out of stock, sign up for restock alerts on the <a href="#/home">home page</a>.</p></details>
+      <details class="qa"><summary>How do I buy something I see in the shop?</summary><p>Click <b>Add to cart</b> on a product, then check out and pay securely through Square. You do not need an account. If something is out of stock, sign up for restock alerts on the <a href="#/home">home page</a>.</p></details>
       <details class="qa"><summary>How do you describe card condition?</summary><p>Each single is listed with a condition such as Near Mint or Lightly Played. Please check the condition and photos before you buy. See our <a href="#/returns">refund policy</a>.</p></details>
       <details class="qa"><summary>Do you buy collections?</summary><p>Yes. Send us a list on the <a href="#/sell">Sell &amp; Trade</a> page, and photos on Instagram if you have them and we will reply with an offer.</p></details>
       <details class="qa"><summary>What is the difference between cash and trade credit?</summary><p>Cash is paid to you for your cards. Trade credit goes toward anything in the shop, and it pays more than cash.</p></details>
@@ -698,6 +779,7 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
       <details class="qa"><summary>Can I return something?</summary><p>No. Every sale is final, with no returns, refunds or exchanges. Please check the condition and photos before you buy. Details are on our <a href="#/returns">Refund Policy</a> page.</p></details>
       <details class="qa"><summary>Are you affiliated with the game publishers?</summary><p>No. We are an independent shop. All game and card names belong to their owners.</p></details>
       <details class="qa"><summary>I cannot find the card I am looking for.</summary><p>Ask us on the <a href="#/contact">Contact</a> page. We can search for it.</p></details>
+      <div class="band slim"><div><b>Still have a question?</b><span>Send us a message and we will reply by email.</span></div><a class="btn" href="#/contact">Contact us</a></div>
     </div>
   </div>
 </div>
@@ -783,7 +865,7 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
 <div class="pg" id="pg-review" data-title="Leave a review" hidden>
   <div class="wrap">
     <div class="pghead"><h1 class="ph" tabindex="-1">Leave a review</h1><p class="sub">Tell us about your experience. We read every review before posting it.</p></div>
-    <form data-form data-label="Review submission" data-ok="Thanks for your review! We read each one and may post it here.">
+    <div class="card formcard narrow">    <form data-form data-label="Review submission" data-ok="Thanks for your review! We read each one and may post it here.">
           <fieldset class="rate"><legend>Your rating</legend><div class="pick"><input type="radio" id="r5" name="rating" value="5" required><label for="r5"><span class="sr">5 stars</span></label><input type="radio" id="r4" name="rating" value="4" required><label for="r4"><span class="sr">4 stars</span></label><input type="radio" id="r3" name="rating" value="3" required><label for="r3"><span class="sr">3 stars</span></label><input type="radio" id="r2" name="rating" value="2" required><label for="r2"><span class="sr">2 stars</span></label><input type="radio" id="r1" name="rating" value="1" required><label for="r1"><span class="sr">1 star</span></label></div></fieldset>
           <label>First name<input name="name" required autocomplete="given-name"></label>
           <label>Email (not shown)<input name="email" type="email" required autocomplete="email"></label>
@@ -791,7 +873,7 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
           <p class="fine">We read every review before posting it. If we post yours, we may show your first name and rating.</p>
           <button class="btn" type="submit">Send review</button>
           <div class="note" role="status"></div>
-        </form>
+        </form></div>
     <a class="back" href="#/home">Back to home</a>
   </div>
 </div>
@@ -884,7 +966,9 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
       act='<a class="btn ghost add" href="#/custom">Request a quote</a>';
       price='<div class="price">'+p+'</div>';
     }
-    return '<article class="item"><div class="'+fc+'">'+fh+'</div><h3>'+n+'</h3><p>'+c+'</p>'+price+act+'</article>';
+    var meta=c,cond="",sold=priced&&!(STOCK[sku]>0);
+    if(row){meta=esc([row.set_name,row.card_number].filter(Boolean).join(" \u00b7 "));cond=row.condition?'<span class="cond">'+esc(row.condition)+'</span>':""}
+    return '<article class="item'+(sold?' sold':'')+'"><div class="'+fc+'">'+fh+cond+'</div><h3>'+n+'</h3><p>'+meta+'</p>'+price+act+'</article>';
   }
   function gameById(id){for(var i=0;i<games.length;i++)if(games[i].id===id)return games[i];return null}
 
@@ -997,19 +1081,20 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
       if(INV.on&&!any)html+='<p class="empty">Nothing listed here right now. <button class="linkbtn" type="button" data-goto="restock">Get restock alerts</button></p>';
       if(more)html+='<button class="btn ghost more" type="button" data-more="1">Show more</button>';
     }
-    $("shopBody").innerHTML=html+(g||shopActive()?'<a class="back" href="#/contact">Cannot find what you want? Ask us for it.</a>':'');
+    $("shopBody").innerHTML=html+(g||shopActive()?'<div class="band slim"><div><b>Can&rsquo;t find it?</b><span>Tell us what you are looking for and we will help track it down.</span></div><a class="btn" href="#/contact">Send a want list</a></div>':'');
   }
   function renderShop(sub,sec){
-    var g=sub?gameById(sub):null;
+    var g=(sub?gameById(sub):null)||(games.length===1?games[0]:null);
     curGame=g;curSec=sec||null;pageN=1;
     $("subtabs").innerHTML='<a href="#/shop"'+(!g?' aria-current="page"':'')+'>All products</a>'+games.map(function(x){
       return '<a href="#/shop/'+x.id+'"'+(g&&g.id===x.id?' aria-current="page"':'')+'>'+x.n+'</a>'}).join("");
+    $("subtabs").hidden=games.length<2;
     if(!g){
       $("shopTitle").textContent="Shop";
       $("shopSub").textContent="Choose a game, or search everything we carry.";
     }else{
       $("shopTitle").textContent=g.n;
-      $("shopSub").textContent=INV.on?"Singles and sealed product, ready to ship.":"Sample listings to show the layout. Send me your real inventory and prices and I will swap them in.";
+      $("shopSub").textContent="Singles and sealed product, ready to ship.";
     }
     $("shopQ").placeholder=g?"Search "+g.n:"Search all products";
     renderShopBody();
