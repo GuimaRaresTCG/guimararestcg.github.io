@@ -521,8 +521,9 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
 .bov b{color:var(--ink);font-size:.86rem;line-height:1.25}.bc:hover .bov,.bc.tap .bov,.bc:focus-within .bov{opacity:1;pointer-events:auto}
 .bov .btn.add{margin-top:.45rem;padding:.4rem .5rem;font-size:.78rem;width:100%}
 .bmain .grp{margin:0 0 .8rem}.bmain .bset+.grp{margin-top:1.8rem}.bc:hover .bnum,.bc.tap .bnum,.bc:focus-within .bnum{opacity:0}
+.sgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-bottom:1.2rem}.sgrid .face{aspect-ratio:1/1}.bmain .grp:not(:first-child){margin-top:1.8rem}
 .sfbtn,.sscrim{display:none}
-@media (max-width:820px){.shoplay{grid-template-columns:1fr}.sfbtn{display:inline-flex;margin:.2rem 0 .8rem}
+@media (max-width:820px){.sgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.shoplay{grid-template-columns:1fr}.sfbtn{display:inline-flex;margin:.2rem 0 .8rem}
 .srail{position:fixed;z-index:30;left:0;right:0;bottom:0;top:auto;max-height:75vh;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s;visibility:hidden}
 .shoplay.sopen .srail{transform:none;visibility:visible}.shoplay.sopen .sscrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:25}
 .bgrid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:.5rem}}
@@ -1141,6 +1142,7 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
       var items=sortBySet(b.items).filter(function(x){return !bState.hide[x[3].condition]&&(!bState.set||((x[3].set_name||"").trim()||"Other")===bState.set)});
       if(!items.length)return;
       shown+=items.length;main+='<h2 class="grp">'+b.s.n+'</h2>';
+      if(b.s.id!=="singles"){main+='<div class="grid sgrid">'+items.map(function(x){return card(g.n,x[0],x[1],x[2],x[3])}).join("")+'</div>';return}
       var cur=null,buf=[];
       function flush(){if(!buf.length)return;var cl=bState.closed[cur]?' closed':'';
         main+='<div class="bset'+cl+'"><button class="bsh" type="button" data-bclose="'+esc(cur)+'" aria-expanded="'+(!cl)+'"><i aria-hidden="true">▼</i><h3>'+esc(cur)+'</h3><small>'+buf.length+(buf.length===1?' card':' cards')+'</small></button><div class="bgrid">'+buf.join("")+'</div></div>';buf=[]}
@@ -1162,11 +1164,12 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
     }else{
       var show=one?[one]:secsFor(g);
       var cap=PAGE*pageN,more=false,any=false,blocks=[],parts=[];
+      var useB=INV.on&&show.some(function(s){return hasSets(itemsFor(g,s.id))});
       show.forEach(function(s){
         var items=itemsFor(g,s.id);
         if(INV.on&&!items.length)return;
         any=true;
-        if(INV.on&&hasSets(items)){blocks.push({s:s,items:items});parts.push({b:blocks.length-1});return}
+        if(useB){blocks.push({s:s,items:items});parts.push({b:blocks.length-1});return}
         if(items.length>cap)more=true;
         parts.push({h:'<h2 class="grp">'+s.n+'</h2>'+setGrid(g,sortBySet(items).slice(0,cap))});
       });
