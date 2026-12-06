@@ -577,8 +577,8 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
     $("invErr").hidden=true;t.btn.disabled=true;t.btn.textContent="Uploading...";
     resizeImage(f,900).then(function(blob){
       var path=String(t.r.sku).replace(/[^a-zA-Z0-9_.-]/g,"_")+"-"+Date.now()+".jpg";
-      return sb.storage.from("product-images").upload(path,blob,{contentType:"image/jpeg",upsert:true}).then(function(x){
-        if(x.error)throw new Error(x.error.message||"Upload failed. Has supabase-admin3.sql been run?");
+      return sb.storage.from("product-images").upload(path,blob,{contentType:"image/jpeg",upsert:false}).then(function(x){
+        if(x.error)throw new Error(/row-level security|policy/i.test(x.error.message||"")?"Photo upload is not allowed yet. Run the photo-fix SQL from the setup guide (Part 9.2), then try again.":(x.error.message||"Upload failed."));
         return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
       });
     }).then(function(url){
