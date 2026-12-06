@@ -554,10 +554,10 @@ html.qvopen{overflow:hidden}
 
 /* sealed product photos: clean white tile so box shots look like product shots */
 .item.seal .face,.sgrid .face{aspect-ratio:1/1}
-.item.seal .face.hasimg,.sgrid .face.hasimg{aspect-ratio:1/1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0}
+.item.seal .face.hasimg,.sgrid .face.hasimg{aspect-ratio:1/1;background:linear-gradient(#fff,#fff) padding-box,var(--holo) border-box;border:2px solid transparent;border-radius:10px;padding:0}
 .item.seal .face.hasimg .pimg,.sgrid .face.hasimg .pimg{background:#fff;object-fit:contain;padding:.6rem;box-sizing:border-box}
 .item.seal .face.hasimg::after,.sgrid .face.hasimg::after{display:none}
-.qvseal .face.hasimg{aspect-ratio:1/1;background:#fff;border:1px solid var(--line);border-radius:12px}.qvseal .pimg{background:#fff;padding:.8rem;box-sizing:border-box}
+.qvseal .face.hasimg{aspect-ratio:1/1;background:linear-gradient(#fff,#fff) padding-box,var(--holo) border-box;border:2px solid transparent;border-radius:12px}.qvseal .pimg{background:#fff;padding:.8rem;box-sizing:border-box}
 .lrow.sold .lth img,.lth img{background:#fff}
 @media (max-width:600px){#shopSort{flex:1 1 100%;width:100%;min-width:0}}
 .sfbtn,.sscrim{display:none}
