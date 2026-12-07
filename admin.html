@@ -161,6 +161,44 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
 [hidden]{display:none!important}
 .savebar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:#1d1a16;border-top:2px solid #d9ad4d;box-shadow:0 -10px 30px rgba(0,0,0,.5);color:#f3ead8}
 #vApp{padding-bottom:84px}.savebar[hidden]{display:none}.savebar #saveBarText{font-weight:600}
+
+/* ---- inventory cards: no sideways scrolling ---- */
+.typetabs{display:flex;gap:6px;flex-wrap:wrap}
+.typetabs button{border-radius:999px;padding:7px 16px;font-weight:600}
+.typetabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.invlist{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.invhead{padding:9px 14px;background:var(--field);border-bottom:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+table.invtable{min-width:0;width:100%;display:block}
+table.invtable tbody{display:block}
+table.invtable tr{display:grid;grid-template-columns:auto auto minmax(0,2.2fr) minmax(0,1.6fr) 84px 104px auto auto;gap:6px 12px;align-items:end;padding:12px 14px;border-bottom:1px solid var(--line)}
+table.invtable tr:last-child{border-bottom:0}
+table.invtable tr.none{display:block}
+table.invtable td{display:block;padding:0;border:0;background:none!important;min-width:0}
+table.invtable tr.dirty{background:rgba(217,173,77,.14);box-shadow:inset 3px 0 0 var(--accent)}
+table.invtable tr.off .c-name,table.invtable tr.off .c-set,table.invtable tr.off .c-qty,table.invtable tr.off .c-price{opacity:.55}
+table.invtable td.c-sel{align-self:center}
+table.invtable td.c-img{display:flex;flex-direction:column;gap:4px;align-items:flex-start;align-self:center}
+table.invtable td.c-img button{padding:2px 8px;font-size:.72rem}
+table.invtable td label{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+table.invtable td label input[type=text],table.invtable td label input[type=number],table.invtable td label select{display:block;width:100%;margin-top:3px;text-transform:none;letter-spacing:0;font-size:.95rem}
+table.invtable td.c-listed{align-self:center}
+table.invtable td.c-listed label{text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg)}
+table.invtable td.c-act{display:flex;gap:6px;align-self:center}
+table.invtable td.c-more{display:none;grid-column:3/-1;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px 12px;padding-top:6px;align-items:end}
+table.invtable tr.open td.c-more{display:grid}
+.c-more .stat small{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.c-name .sub{display:block;margin-top:2px}
+@media (max-width:900px){
+ table.invtable tr{grid-template-columns:28px 84px minmax(0,1fr)}
+ table.invtable td.c-name{grid-column:3/4}
+ table.invtable td.c-set{grid-column:1/-1}
+ table.invtable td.c-qty{grid-column:1/3}
+ table.invtable td.c-price{grid-column:3/4}
+ table.invtable td.c-listed{grid-column:1/3}
+ table.invtable td.c-act{grid-column:3/4;justify-content:flex-end}
+ table.invtable td.c-more{grid-column:1/-1}
+}
+}
 </style>
 </head>
 <body>
@@ -253,6 +291,7 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
 
     <!-- INVENTORY -->
     <section class="card" id="pInv" role="tabpanel" aria-labelledby="tabInv" hidden>
+      <div class="typetabs" id="typeTabs" role="group" aria-label="Product type"><button type="button" data-type="" aria-pressed="true">All</button><button type="button" data-type="singles" aria-pressed="false">Singles</button><button type="button" data-type="sealed" aria-pressed="false">Sealed</button><button type="button" data-type="accessories" aria-pressed="false">Accessories</button></div>
       <div class="row">
         <div class="grow"><input type="search" id="q" placeholder="Search name, set or card number" aria-label="Search products"></div>
         <select id="invFilter" aria-label="Filter products">
@@ -265,7 +304,7 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
         <form class="form" id="addForm" style="margin-top:12px" autocomplete="off">
           <label>Name<input type="text" id="apName" required maxlength="160"></label>
           <label>Game<select id="apGame"><option value="pokemon">Pokemon</option><option value="magic">Magic</option><option value="onepiece">One Piece</option><option value="yugioh">Yu-Gi-Oh</option><option value="lorcana">Lorcana</option><option value="riftbound">Riftbound</option><option value="dbs">Dragon Ball</option><option value="digimon">Digimon</option><option value="swu">Star Wars</option><option value="fab">Flesh and Blood</option><option value="other">Other</option><option value="accessories">Accessories</option></select></label>
-          <label>Type<select id="apSection"><option value="singles">Single card</option><option value="etb">Elite Trainer Box</option><option value="boxes">Booster box</option><option value="bundles">Bundle</option><option value="sealed">Other sealed</option></select></label>
+          <label><span id="apSecLbl">Type</span><select id="apSection"><option value="singles">Single card</option><option value="etb">Elite Trainer Box</option><option value="boxes">Booster box</option><option value="bundles">Bundle</option><option value="sealed">Other sealed</option></select></label>
           <label>Set<input type="text" id="apSet"></label>
           <label>Card number<input type="text" id="apNum"></label>
           <label>Condition<input type="text" id="apCond" placeholder="Near Mint"></label>
@@ -289,11 +328,9 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
       </div>
       <div class="msg bad" id="invErr" hidden></div>
       <div class="msg ok" id="invDone" hidden></div>
-      <div class="tablewrap"><table style="min-width:1180px">
-        <thead><tr><th><input type="checkbox" id="invAll" aria-label="Select all on this page"></th><th></th><th style="min-width:170px">Name</th><th style="min-width:140px">Set</th><th style="min-width:104px">Number</th><th style="min-width:110px">Condition</th><th style="min-width:120px">Rarity</th><th style="min-width:110px">Finish</th><th class="num">Qty</th><th class="num">Price ($)</th><th class="num">Cost ($)</th><th class="num">Profit</th><th class="num">Market</th><th>Listed</th><th></th></tr></thead>
-        <tbody id="invRows"></tbody></table></div>
+      <div class="invlist"><div class="invhead"><label class="row" style="gap:6px;flex-wrap:nowrap"><input type="checkbox" id="invAll" aria-label="Select all on this page"> Select all on this page</label></div><table class="invtable"><tbody id="invRows"></tbody></table></div>
       <div class="pager"><span class="muted" id="invCount"></span><span class="row"><button type="button" id="prevInv">Previous</button><button type="button" id="nextInv">Next</button></span></div>
-      <p class="muted" style="margin:0">Unticking Listed hides a card from the shop without deleting it. Changes are saved per row with the Save button. Cost is private and never shown to customers.</p>
+      <p class="muted" style="margin:0">Unticking Listed hides a card from the shop without deleting it. Edit as many products as you like, then press Save all changes at the bottom. Tap More on a row for number, condition, rarity, finish, cost and category. Cost is private and never shown to customers.</p>
     </section>
 
     <!-- PRICES -->
@@ -371,6 +408,7 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
     </section>
   </div>
 <div class="savebar" id="saveBar" hidden role="region" aria-label="Unsaved changes"><span id="saveBarText"></span><span class="row" style="flex-wrap:nowrap"><button type="button" id="discardAll">Discard all</button><button type="button" class="primary" id="saveAll">Save all changes</button></span></div>
+<datalist id="dlSets"></datalist>
 <datalist id="dlRarity"><option>Common</option><option>Uncommon</option><option>Rare</option><option>Double Rare</option><option>Ultra Rare</option><option>Illustration Rare</option><option>Special Illustration Rare</option><option>Hyper Rare</option><option>Secret Rare</option><option>Promo</option></datalist><datalist id="dlFinish"><option>Holo</option><option>Reverse Holo</option><option>Non-Holo</option><option>Full Art</option></datalist>
 <input type="file" id="photoPick" accept="image/jpeg,image/png,image/webp" hidden>
 </main>
@@ -454,7 +492,7 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
     TABS.forEach(function(t){var on=t[0]===id;$(t[0]).setAttribute("aria-selected",on);$(t[0]).tabIndex=on?0:-1;$(t[1]).hidden=!on});
     if(id==="tabDash")loadDash();
     if(id==="tabOrders")loadOrd();
-    if(id==="tabInv")loadInv();
+    if(id==="tabInv"){loadInv();loadSetList()}
     if(id==="tabImport")loadHist();
     if(id==="tabPrices")loadPr();
     if(id==="tabCoupons")loadCp();
@@ -470,35 +508,55 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
   });
 
   // ---------- Inventory ----------
-  var inv={rows:[],total:0,offset:0,q:"",filter:"",sel:{},draft:{}},timer=null;
-  var FIELDS=["name","set_name","card_number","condition","rarity","finish","qty","price","cost","active"];
+  var inv={rows:[],total:0,offset:0,q:"",filter:"",type:"",sel:{},draft:{}},timer=null;
+  var FIELDS=["name","set_name","card_number","condition","rarity","finish","section","qty","price","cost","active"];
+  var ACC_CATS=["Sleeves","Deck Boxes","Binders","Toploaders","Playmats","Other"];
+  var SEALED_TYPES=[["singles","Single card"],["etb","Elite Trainer Box"],["boxes","Booster box"],["bundles","Bundle"],["sealed","Other sealed"]];
+  var CONDS=["Near Mint","Lightly Played","Moderately Played","Heavily Played","Damaged","Sealed"];
+  var RARS=["Common","Uncommon","Rare","Double Rare","Ultra Rare","Illustration Rare","Special Illustration Rare","Hyper Rare","Secret Rare","Promo"];
+  var FINS=["Normal","Holo","Reverse Holo","Full Art"];
+  function selHtml(f,label,opts,cur){
+    cur=cur==null?"":String(cur);var seen=false;
+    var h=opts.map(function(o){var v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;if(v===cur)seen=true;return '<option value="'+esc(v)+'"'+(v===cur?" selected":"")+'>'+esc(t)+'</option>'}).join("");
+    if(cur&&!seen)h='<option value="'+esc(cur)+'" selected>'+esc(cur)+'</option>'+h;
+    return '<select data-f="'+f+'" aria-label="'+label+'"><option value=""'+(cur?"":" selected")+'>-</option>'+h+'</select>';
+  }
+  function secOpts(r){return r.game==="accessories"?ACC_CATS:SEALED_TYPES}
+  function loadSetList(){
+    rpc("admin_set_list").then(function(rows){$("dlSets").innerHTML=rows.map(function(x){return '<option value="'+esc(x.set_name)+'">'}).join("")}).catch(function(){});
+  }
   function loadInv(){
     $("invErr").hidden=true;
-    rpc("admin_products",{p_search:inv.q,p_limit:PAGE,p_offset:inv.offset,p_filter:inv.filter}).then(function(d){
+    var args={p_search:inv.q,p_limit:PAGE,p_offset:inv.offset,p_filter:inv.filter};if(inv.type)args.p_type=inv.type;
+    rpc("admin_products",args).then(function(d){
       inv.rows=d.rows;inv.total=d.total;renderInv();
-    }).catch(function(e){flash($("invErr"),e.message)});
+    }).catch(function(e){flash($("invErr"),inv.type&&/p_type|admin_products/.test(e.message)?"The product tabs need one more setup step: run supabase-admin4.sql (setup guide, Part 10).":e.message)});
   }
   function renderInv(){
     $("invRows").innerHTML=inv.rows.length?inv.rows.map(function(r,i){
       var diff=r.market_price>0?((r.price-r.market_price)/r.market_price*100):null;
       var profit=r.cost!=null&&r.cost!==""?(r.price-r.cost):null;
+      var acc=r.game==="accessories";
       return '<tr data-i="'+i+'" class="'+(r.active?"":"off")+'">'+
-        '<td><input type="checkbox" data-sel="1"'+(inv.sel[r.sku]?" checked":"")+' aria-label="Select '+esc(r.name)+'"></td>'+
-        '<td>'+(r.image_url&&/^https:\/\//.test(r.image_url)?'<img class="thumb" loading="lazy" alt="" src="'+esc(r.image_url)+'">':'<div class="thumb"></div>')+'<button type="button" data-act="photo" style="display:block;margin-top:4px;padding:2px 8px;font-size:.75rem">'+(r.image_url?'Replace':'Add photo')+'</button></td>'+
-        '<td><input type="text" data-f="name" value="'+esc(r.name)+'" aria-label="Name"><small class="sub">'+esc(r.game)+' / '+esc(r.section)+'</small></td>'+
-        '<td><input type="text" data-f="set_name" value="'+esc(r.set_name)+'" aria-label="Set"></td>'+
-        '<td><input type="text" data-f="card_number" value="'+esc(r.card_number)+'" aria-label="Card number"></td>'+
-        '<td><input type="text" data-f="condition" value="'+esc(r.condition)+'" aria-label="Condition"></td>'+
-        '<td><input type="text" data-f="rarity" value="'+esc(r.rarity)+'" aria-label="Rarity" list="dlRarity"></td>'+
-        '<td><input type="text" data-f="finish" value="'+esc(r.finish)+'" aria-label="Finish" list="dlFinish"></td>'+
-        '<td class="num"><input type="number" data-f="qty" min="0" step="1" value="'+r.qty+'" aria-label="Quantity"></td>'+
-        '<td class="num"><input type="number" data-f="price" min="0.01" step="0.01" value="'+money(r.price)+'" aria-label="Price"></td>'+
-        '<td class="num"><input type="number" data-f="cost" min="0" step="0.01" value="'+(r.cost==null?"":money(r.cost))+'" aria-label="Your cost"></td>'+
-        '<td class="num">'+(profit==null?'<span class="muted">-</span>':'<span class="'+(profit>=0?"up":"down")+'">$'+money(profit)+'</span>')+'</td>'+
-        '<td class="num">'+(r.market_price>0?'$'+money(r.market_price)+'<small class="sub '+(diff>0?'up':'down')+'">'+(diff>0?'+':'')+diff.toFixed(0)+'%</small>':'<span class="muted" title="'+esc(r.market_note||"")+'">'+(r.market_note?"?":"-")+'</span>')+'</td>'+
-        '<td><input type="checkbox" data-f="active"'+(r.active?" checked":"")+' aria-label="Listed in shop"></td>'+
-        '<td><span class="row" style="flex-wrap:nowrap"><button type="button" class="primary" data-act="save" disabled>Save</button><button type="button" class="danger" data-act="del">Delete</button></span></td></tr>';
-    }).join(""):'<tr><td colspan="15" class="muted" style="padding:18px">No products found.</td></tr>';
+        '<td class="c-sel"><input type="checkbox" data-sel="1"'+(inv.sel[r.sku]?" checked":"")+' aria-label="Select '+esc(r.name)+'"></td>'+
+        '<td class="c-img">'+(r.image_url&&/^https:\/\//.test(r.image_url)?'<img class="thumb" loading="lazy" alt="" src="'+esc(r.image_url)+'">':'<div class="thumb"></div>')+'<button type="button" data-act="photo">'+(r.image_url?'Replace':'Add photo')+'</button></td>'+
+        '<td class="c-name"><label>Name<input type="text" data-f="name" value="'+esc(r.name)+'" aria-label="Name"></label><small class="sub">'+esc(r.game)+' / '+esc(r.section)+'</small></td>'+
+        '<td class="c-set"><label>Set<input type="text" data-f="set_name" value="'+esc(r.set_name)+'" aria-label="Set" list="dlSets" placeholder="Pick or type a set"></label></td>'+
+        '<td class="c-qty"><label>Qty<input type="number" data-f="qty" min="0" step="1" value="'+r.qty+'" aria-label="Quantity"></label></td>'+
+        '<td class="c-price"><label>Price ($)<input type="number" data-f="price" min="0.01" step="0.01" value="'+money(r.price)+'" aria-label="Price"></label></td>'+
+        '<td class="c-listed"><label class="row" style="gap:6px;flex-wrap:nowrap"><input type="checkbox" data-f="active"'+(r.active?" checked":"")+' aria-label="Listed in shop"> Listed</label></td>'+
+        '<td class="c-act"><button type="button" data-act="more" aria-expanded="false">More</button><button type="button" class="danger" data-act="del">Delete</button></td>'+
+        '<td class="c-more">'+
+          (acc?'':'<label>Number<input type="text" data-f="card_number" value="'+esc(r.card_number)+'" aria-label="Card number"></label>')+
+          '<label>'+(acc?'Category':'Type')+selHtml("section",acc?"Category":"Type",secOpts(r),r.section).replace('<option value="" selected>-</option>','').replace('<option value="">-</option>','')+'</label>'+
+          (acc?'':'<label>Condition'+selHtml("condition","Condition",CONDS,r.condition)+'</label><label>Rarity'+selHtml("rarity","Rarity",RARS,r.rarity)+'</label><label>Finish'+selHtml("finish","Finish",FINS,r.finish)+'</label>')+
+          '<label>Your cost ($)<input type="number" data-f="cost" min="0" step="0.01" value="'+(r.cost==null?"":money(r.cost))+'" aria-label="Your cost"></label>'+
+          '<div class="stat"><small>Profit</small>'+(profit==null?'<span class="muted">-</span>':'<span class="'+(profit>=0?"up":"down")+'">$'+money(profit)+'</span>')+'</div>'+
+          '<div class="stat"><small>Market</small>'+(r.market_price>0?'$'+money(r.market_price)+' <span class="'+(diff>0?'up':'down')+'">'+(diff>0?'+':'')+diff.toFixed(0)+'%</span>':'<span class="muted" title="'+esc(r.market_note||"")+'">'+(r.market_note?"?":"-")+'</span>')+'</div>'+
+        '</td></tr>';
+    }).join(""):'<tr class="none"><td class="muted" style="padding:18px">No products found.</td></tr>';
+    Array.prototype.forEach.call($("invRows").querySelectorAll("tr[data-i]"),function(tr){var r=inv.rows[+tr.dataset.i];
+      if(r&&inv.open&&inv.open[r.sku]){tr.classList.add("open");var mb=tr.querySelector('[data-act="more"]');mb.textContent="Less";mb.setAttribute("aria-expanded","true")}});
     applyDrafts();
     var from=inv.total?inv.offset+1:0,to=Math.min(inv.offset+PAGE,inv.total);
     $("invCount").textContent=inv.total?("Showing "+from+" to "+to+" of "+inv.total):"";
@@ -535,7 +593,7 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
     var tr=e.target.closest("tr");if(!tr||!tr.dataset.i)return;
     var r=inv.rows[+tr.dataset.i],p=rowPatch(tr),dirty=Object.keys(p).length>0;
     if(dirty)inv.draft[r.sku]={p:p,name:r.name};else delete inv.draft[r.sku];
-    tr.classList.toggle("dirty",dirty);tr.querySelector('[data-act="save"]').disabled=!dirty;
+    tr.classList.toggle("dirty",dirty);
     if(e.target.dataset.f==="active")tr.classList.toggle("off",!e.target.checked);
     saveBar();
   });
@@ -547,7 +605,7 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
         var el=tr.querySelector('[data-f="'+k+'"]');if(!el)return;
         if(k==="active"){el.checked=!!d.p[k];tr.classList.toggle("off",!d.p[k])}else el.value=d.p[k]===""||d.p[k]==null?"":String(d.p[k]);
       });
-      tr.classList.add("dirty");tr.querySelector('[data-act="save"]').disabled=false;
+      tr.classList.add("dirty");
     });
     saveBar();
   }
@@ -590,16 +648,8 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
     var b=e.target.closest("button[data-act]");if(!b)return;
     var tr=b.closest("tr"),r=inv.rows[+tr.dataset.i];
     if(b.dataset.act==="photo"){photoTarget={r:r,btn:b};$("photoPick").value="";$("photoPick").click();return}
-    if(b.dataset.act==="save"){
-      var p=rowPatch(tr);b.disabled=true;$("invErr").hidden=true;
-      if("price" in p&&!(p.price>0)){flash($("invErr"),"Enter a price above 0.");b.disabled=false;return}
-      if("qty" in p&&!(p.qty>=0)){flash($("invErr"),"Enter a quantity of 0 or more.");b.disabled=false;return}
-      if("cost" in p&&p.cost!==""&&!(p.cost>=0)){flash($("invErr"),"Enter a cost of 0 or more, or leave it empty.");b.disabled=false;return}
-      rpc("admin_update_product",{p_sku:r.sku,p_patch:p}).then(function(){
-        Object.keys(p).forEach(function(k){r[k]=p[k]===""?null:p[k]});
-        delete inv.draft[r.sku];tr.classList.remove("dirty");renderInvKeep();b.textContent="Saved";setTimeout(function(){b.textContent="Save"},1200);
-      }).catch(function(err){flash($("invErr"),r.name+": "+err.message);b.disabled=false});
-    }else if(b.dataset.act==="del"){
+    if(b.dataset.act==="more"){var o=tr.classList.toggle("open");b.setAttribute("aria-expanded",o);b.textContent=o?"Less":"More";inv.open=inv.open||{};if(o)inv.open[r.sku]=1;else delete inv.open[r.sku];return}
+    if(false){    }else if(b.dataset.act==="del"){
       if(pendingDel!==r.sku){
         pendingDel=r.sku;b.textContent="Really delete?";
         setTimeout(function(){if(pendingDel===r.sku){pendingDel=null;b.textContent="Delete"}},4000);return;
@@ -639,6 +689,8 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
   });
   $("q").addEventListener("input",function(){clearTimeout(timer);var v=this.value;timer=setTimeout(function(){inv.q=v;inv.offset=0;loadInv()},300)});
   $("reloadInv").onclick=loadInv;
+  $("typeTabs").addEventListener("click",function(e){var b=e.target.closest("button[data-type]");if(!b)return;
+    inv.type=b.dataset.type;inv.offset=0;Array.prototype.forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});loadInv()});
   $("invFilter").onchange=function(){inv.filter=this.value;inv.offset=0;loadInv()};
   function renderInvKeep(){/* profit column only changes after a reload; refresh quietly */var y=window.scrollY;renderInv();window.scrollTo(0,y)}
   $("bulkClear").onclick=function(){inv.sel={};Array.prototype.forEach.call($("invRows").querySelectorAll("input[data-sel]"),function(c){c.checked=false});$("invAll").checked=false;bulkBar()};
@@ -657,6 +709,11 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
   });
   $("bulkShip").onchange=function(){var v=this.value;this.value="";if(v)runBulk({ship:v==="auto"?"":v},"Shipping type")};
   $("bulkMax").onchange=function(){var v=parseInt(this.value,10);this.value="";if(v)runBulk({max_per_order:v},"Max per order")};
+  function fillSecOpts(){
+    var acc=$("apGame").value==="accessories";$("apSecLbl").textContent=acc?"Category":"Type";
+    $("apSection").innerHTML=(acc?ACC_CATS.map(function(c){return[c,c]}):SEALED_TYPES).map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>'}).join("");
+  }
+  $("apGame").addEventListener("change",fillSecOpts);fillSecOpts();
   $("addForm").addEventListener("submit",function(e){
     e.preventDefault();$("addErr").hidden=true;$("addDone").hidden=true;
     var price=parseFloat($("apPrice").value),cost=$("apCost").value.trim(),qty=parseInt($("apQty").value,10),img=$("apImg").value.trim();
@@ -665,7 +722,6 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
     if(img&&!/^https:\/\//.test(img)){flash($("addErr"),"The photo link must start with https://");return}
     var prod={name:$("apName").value.trim(),game:$("apGame").value,section:$("apSection").value,set_name:$("apSet").value,card_number:$("apNum").value,condition:$("apCond").value,
       price:price,qty:qty,keep_listed:$("apKeep").checked};
-    if($("apGame").value==="accessories")prod.section="Accessories";
     if(cost!=="")prod.cost=parseFloat(cost);if(img)prod.image_url=img;
     rpc("admin_add_product",{p_product:prod}).then(function(d){
       $("addForm").reset();done($("addDone"),"Added "+prod.name+" ("+d.sku+").");loadInv();
