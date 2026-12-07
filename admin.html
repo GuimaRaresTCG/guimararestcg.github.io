@@ -188,6 +188,12 @@ table.invtable td.c-more{display:none;grid-column:3/-1;grid-template-columns:rep
 table.invtable tr.open td.c-more{display:grid}
 .c-more .stat small{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .c-name .sub{display:block;margin-top:2px}
+.c-more .desc{grid-column:1/-1}.c-more .desc textarea{display:block;width:100%;margin-top:3px;font-size:.95rem;text-transform:none;letter-spacing:0;resize:vertical}
+.c-more .gal{grid-column:1/-1}.c-more .gal small{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.gstrip{display:flex;flex-wrap:wrap;gap:10px}.gi{display:flex;flex-direction:column;gap:4px;align-items:stretch;width:84px}
+.gi img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line)}
+.gi em{font-style:normal;text-align:center;font-size:.72rem;color:var(--accent);font-weight:700}
+.gi button{padding:3px 6px;font-size:.72rem}
 @media (max-width:900px){
  table.invtable tr{grid-template-columns:28px 84px minmax(0,1fr)}
  table.invtable td.c-name{grid-column:3/4}
@@ -304,8 +310,10 @@ table.invtable tr.open td.c-more{display:grid}
         <form class="form" id="addForm" style="margin-top:12px" autocomplete="off">
           <label>Name<input type="text" id="apName" required maxlength="160"></label>
           <label>Game<select id="apGame"><option value="pokemon">Pokemon</option><option value="magic">Magic</option><option value="onepiece">One Piece</option><option value="yugioh">Yu-Gi-Oh</option><option value="lorcana">Lorcana</option><option value="riftbound">Riftbound</option><option value="dbs">Dragon Ball</option><option value="digimon">Digimon</option><option value="swu">Star Wars</option><option value="fab">Flesh and Blood</option><option value="other">Other</option><option value="accessories">Accessories</option></select></label>
-          <label><span id="apSecLbl">Type</span><select id="apSection"><option value="singles">Single card</option><option value="etb">Elite Trainer Box</option><option value="boxes">Booster box</option><option value="bundles">Bundle</option><option value="sealed">Other sealed</option></select></label>
+          <label>Type<select id="apSection"><option value="singles">Single card</option><option value="etb">Elite Trainer Box</option><option value="boxes">Booster box</option><option value="bundles">Bundle</option><option value="sealed">Other sealed</option><option value="accessories">Accessories</option></select></label>
+          <label id="apCatWrap" hidden>Category<select id="apCat"></select></label>
           <label>Set<input type="text" id="apSet"></label>
+          <label style="grid-column:1/-1">Description (optional, shown in the quick view)<textarea id="apDesc" rows="3" maxlength="1000"></textarea></label>
           <label>Card number<input type="text" id="apNum"></label>
           <label>Condition<input type="text" id="apCond" placeholder="Near Mint"></label>
           <label>Price ($)<input type="number" id="apPrice" min="0.01" step="0.01" required></label>
@@ -410,7 +418,7 @@ table.invtable tr.open td.c-more{display:grid}
 <div class="savebar" id="saveBar" hidden role="region" aria-label="Unsaved changes"><span id="saveBarText"></span><span class="row" style="flex-wrap:nowrap"><button type="button" id="discardAll">Discard all</button><button type="button" class="primary" id="saveAll">Save all changes</button></span></div>
 <datalist id="dlSets"></datalist>
 <datalist id="dlRarity"><option>Common</option><option>Uncommon</option><option>Rare</option><option>Double Rare</option><option>Ultra Rare</option><option>Illustration Rare</option><option>Special Illustration Rare</option><option>Hyper Rare</option><option>Secret Rare</option><option>Promo</option></datalist><datalist id="dlFinish"><option>Holo</option><option>Reverse Holo</option><option>Non-Holo</option><option>Full Art</option></datalist>
-<input type="file" id="photoPick" accept="image/jpeg,image/png,image/webp" hidden>
+<input type="file" id="photoPick" accept="image/jpeg,image/png,image/webp" multiple hidden>
 </main>
 
 <script>
@@ -509,7 +517,7 @@ table.invtable tr.open td.c-more{display:grid}
 
   // ---------- Inventory ----------
   var inv={rows:[],total:0,offset:0,q:"",filter:"",type:"",sel:{},draft:{}},timer=null;
-  var FIELDS=["name","set_name","card_number","condition","rarity","finish","section","qty","price","cost","active"];
+  var FIELDS=["name","description","set_name","card_number","condition","rarity","finish","section","qty","price","cost","active"];
   var ACC_CATS=["Sleeves","Deck Boxes","Binders","Toploaders","Playmats","Other"];
   var SEALED_TYPES=[["singles","Single card"],["etb","Elite Trainer Box"],["boxes","Booster box"],["bundles","Bundle"],["sealed","Other sealed"]];
   var CONDS=["Near Mint","Lightly Played","Moderately Played","Heavily Played","Damaged","Sealed"];
@@ -520,6 +528,16 @@ table.invtable tr.open td.c-more{display:grid}
     var h=opts.map(function(o){var v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;if(v===cur)seen=true;return '<option value="'+esc(v)+'"'+(v===cur?" selected":"")+'>'+esc(t)+'</option>'}).join("");
     if(cur&&!seen)h='<option value="'+esc(cur)+'" selected>'+esc(cur)+'</option>'+h;
     return '<select data-f="'+f+'" aria-label="'+label+'"><option value=""'+(cur?"":" selected")+'>-</option>'+h+'</select>';
+  }
+  function gal(r){return [r.image_url].concat(Array.isArray(r.images)?r.images:[]).filter(function(u){return u&&/^https:\/\//.test(u)})}
+  function galHtml(r){
+    var g=gal(r);if(!g.length)return '<small>Photos</small><span class="muted">None yet. Use Add photo.</span>';
+    return '<small>Photos ('+g.length+' of 8). The first one is the main photo.</small><div class="gstrip">'+g.map(function(u,i){
+      return '<div class="gi"><img alt="" src="'+esc(u)+'">'+(i===0?'<em>Main</em>':'<button type="button" data-act="gmain" data-gi="'+i+'">Make main</button>')+'<button type="button" class="danger" data-act="gdel" data-gi="'+i+'" aria-label="Remove photo '+(i+1)+'">Remove</button></div>'}).join("")+'</div>';
+  }
+  function saveGal(r,list){
+    if(list.length>1&&!("images" in r))return Promise.reject(new Error("More than one photo needs supabase-admin5.sql. Run it once (setup guide, Part 11), then refresh."));
+    return rpc("admin_update_product",{p_sku:r.sku,p_patch:{image_url:list[0]||"",images:list.slice(1)}}).then(function(){r.image_url=list[0]||null;if("images" in r)r.images=list.slice(1);renderInvKeep()});
   }
   function secOpts(r){return r.game==="accessories"?ACC_CATS:SEALED_TYPES}
   function loadSetList(){
@@ -539,7 +557,7 @@ table.invtable tr.open td.c-more{display:grid}
       var acc=r.game==="accessories";
       return '<tr data-i="'+i+'" class="'+(r.active?"":"off")+'">'+
         '<td class="c-sel"><input type="checkbox" data-sel="1"'+(inv.sel[r.sku]?" checked":"")+' aria-label="Select '+esc(r.name)+'"></td>'+
-        '<td class="c-img">'+(r.image_url&&/^https:\/\//.test(r.image_url)?'<img class="thumb" loading="lazy" alt="" src="'+esc(r.image_url)+'">':'<div class="thumb"></div>')+'<button type="button" data-act="photo">'+(r.image_url?'Replace':'Add photo')+'</button></td>'+
+        '<td class="c-img">'+(r.image_url&&/^https:\/\//.test(r.image_url)?'<img class="thumb" loading="lazy" alt="" src="'+esc(r.image_url)+'">':'<div class="thumb"></div>')+'<button type="button" data-act="photo">'+(r.image_url?'Add photos':'Add photo')+'</button></td>'+
         '<td class="c-name"><label>Name<input type="text" data-f="name" value="'+esc(r.name)+'" aria-label="Name"></label><small class="sub">'+esc(r.game)+' / '+esc(r.section)+'</small></td>'+
         '<td class="c-set"><label>Set<input type="text" data-f="set_name" value="'+esc(r.set_name)+'" aria-label="Set" list="dlSets" placeholder="Pick or type a set"></label></td>'+
         '<td class="c-qty"><label>Qty<input type="number" data-f="qty" min="0" step="1" value="'+r.qty+'" aria-label="Quantity"></label></td>'+
@@ -551,6 +569,8 @@ table.invtable tr.open td.c-more{display:grid}
           '<label>'+(acc?'Category':'Type')+selHtml("section",acc?"Category":"Type",secOpts(r),r.section).replace('<option value="" selected>-</option>','').replace('<option value="">-</option>','')+'</label>'+
           (acc?'':'<label>Condition'+selHtml("condition","Condition",CONDS,r.condition)+'</label><label>Rarity'+selHtml("rarity","Rarity",RARS,r.rarity)+'</label><label>Finish'+selHtml("finish","Finish",FINS,r.finish)+'</label>')+
           '<label>Your cost ($)<input type="number" data-f="cost" min="0" step="0.01" value="'+(r.cost==null?"":money(r.cost))+'" aria-label="Your cost"></label>'+
+          (r.section==="singles"&&r.game!=="accessories"?'':'<label class="desc">Description (shown to customers in the quick view)'+("description" in r?'<textarea data-f="description" rows="3" maxlength="1000" aria-label="Description" placeholder="What is in the box, language, edition, anything a buyer should know">'+esc(r.description)+'</textarea>':'<span class="muted" style="display:block;text-transform:none;letter-spacing:0">Run supabase-admin5.sql to turn on descriptions.</span>')+'</label>')+
+          '<div class="gal">'+galHtml(r)+'</div>'+
           '<div class="stat"><small>Profit</small>'+(profit==null?'<span class="muted">-</span>':'<span class="'+(profit>=0?"up":"down")+'">$'+money(profit)+'</span>')+'</div>'+
           '<div class="stat"><small>Market</small>'+(r.market_price>0?'$'+money(r.market_price)+' <span class="'+(diff>0?'up':'down')+'">'+(diff>0?'+':'')+diff.toFixed(0)+'%</span>':'<span class="muted" title="'+esc(r.market_note||"")+'">'+(r.market_note?"?":"-")+'</span>')+'</div>'+
         '</td></tr>';
@@ -648,6 +668,11 @@ table.invtable tr.open td.c-more{display:grid}
     var b=e.target.closest("button[data-act]");if(!b)return;
     var tr=b.closest("tr"),r=inv.rows[+tr.dataset.i];
     if(b.dataset.act==="photo"){photoTarget={r:r,btn:b};$("photoPick").value="";$("photoPick").click();return}
+    if(b.dataset.act==="gdel"||b.dataset.act==="gmain"){
+      var g=gal(r),i=+b.dataset.gi;if(b.dataset.act==="gdel")g.splice(i,1);else g.unshift(g.splice(i,1)[0]);
+      b.disabled=true;$("invErr").hidden=true;
+      inv.open=inv.open||{};inv.open[r.sku]=1;
+      saveGal(r,g).catch(function(err){flash($("invErr"),r.name+": "+err.message);b.disabled=false});return}
     if(b.dataset.act==="more"){var o=tr.classList.toggle("open");b.setAttribute("aria-expanded",o);b.textContent=o?"Less":"More";inv.open=inv.open||{};if(o)inv.open[r.sku]=1;else delete inv.open[r.sku];return}
     if(false){    }else if(b.dataset.act==="del"){
       if(pendingDel!==r.sku){
@@ -674,18 +699,29 @@ table.invtable tr.open td.c-more{display:grid}
       img.src=url;
     });
   }
-  $("photoPick").addEventListener("change",function(){
-    var f=this.files&&this.files[0],t=photoTarget;if(!f||!t)return;
-    $("invErr").hidden=true;t.btn.disabled=true;t.btn.textContent="Uploading...";
-    resizeImage(f,900).then(function(blob){
-      var path=String(t.r.sku).replace(/[^a-zA-Z0-9_.-]/g,"_")+"-"+Date.now()+".jpg";
+  function uploadOne(r,file){
+    return resizeImage(file,900).then(function(blob){
+      var path=String(r.sku).replace(/[^a-zA-Z0-9_.-]/g,"_")+"-"+Date.now()+"-"+Math.floor(Math.random()*1e5)+".jpg";
       return sb.storage.from("product-images").upload(path,blob,{contentType:"image/jpeg",upsert:false}).then(function(x){
         if(x.error)throw new Error(/row-level security|policy/i.test(x.error.message||"")?"Photo upload is not allowed yet. Run the photo-fix SQL from the setup guide (Part 9.2), then try again.":(x.error.message||"Upload failed."));
         return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;
       });
-    }).then(function(url){
-      return rpc("admin_update_product",{p_sku:t.r.sku,p_patch:{image_url:url}}).then(function(){t.r.image_url=url;renderInvKeep()});
-    }).catch(function(e){flash($("invErr"),t.r.name+": "+e.message);t.btn.disabled=false;t.btn.textContent=t.r.image_url?"Replace":"Add photo"});
+    });
+  }
+  $("photoPick").addEventListener("change",function(){
+    var files=Array.prototype.slice.call(this.files||[]),t=photoTarget;if(!files.length||!t)return;
+    var room=8-gal(t.r).length;
+    if(room<=0){flash($("invErr"),t.r.name+" already has 8 photos. Remove one first.");return}
+    var note=files.length>room?" Only the first "+room+" were added (8 photos max).":"";files=files.slice(0,room);
+    $("invErr").hidden=true;t.btn.disabled=true;
+    var urls=[],i=0;
+    function next(){
+      if(i>=files.length)return Promise.resolve();
+      t.btn.textContent="Uploading "+(i+1)+" of "+files.length+"...";
+      return uploadOne(t.r,files[i++]).then(function(u){urls.push(u);return next()});
+    }
+    next().then(function(){inv.open=inv.open||{};if(gal(t.r).length+urls.length>1)inv.open[t.r.sku]=1;return saveGal(t.r,gal(t.r).concat(urls))}).then(function(){if(note)flash($("invErr"),note.trim())})
+    .catch(function(e){flash($("invErr"),t.r.name+": "+e.message);t.btn.disabled=false;t.btn.textContent=t.r.image_url?"Add photos":"Add photo"});
   });
   $("q").addEventListener("input",function(){clearTimeout(timer);var v=this.value;timer=setTimeout(function(){inv.q=v;inv.offset=0;loadInv()},300)});
   $("reloadInv").onclick=loadInv;
@@ -709,11 +745,15 @@ table.invtable tr.open td.c-more{display:grid}
   });
   $("bulkShip").onchange=function(){var v=this.value;this.value="";if(v)runBulk({ship:v==="auto"?"":v},"Shipping type")};
   $("bulkMax").onchange=function(){var v=parseInt(this.value,10);this.value="";if(v)runBulk({max_per_order:v},"Max per order")};
-  function fillSecOpts(){
-    var acc=$("apGame").value==="accessories";$("apSecLbl").textContent=acc?"Category":"Type";
-    $("apSection").innerHTML=(acc?ACC_CATS.map(function(c){return[c,c]}):SEALED_TYPES).map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>'}).join("");
+  function syncType(){
+    var acc=$("apSection").value==="accessories";$("apCatWrap").hidden=!acc;
+    if(acc)$("apGame").value="accessories";else if($("apGame").value==="accessories")$("apGame").value="pokemon";
   }
-  $("apGame").addEventListener("change",fillSecOpts);fillSecOpts();
+  $("apCat").innerHTML=ACC_CATS.map(function(c){return '<option>'+esc(c)+'</option>'}).join("");
+  $("apSection").addEventListener("change",syncType);
+  $("apGame").addEventListener("change",function(){
+    if(this.value==="accessories")$("apSection").value="accessories";else if($("apSection").value==="accessories")$("apSection").value="singles";syncType();
+  });
   $("addForm").addEventListener("submit",function(e){
     e.preventDefault();$("addErr").hidden=true;$("addDone").hidden=true;
     var price=parseFloat($("apPrice").value),cost=$("apCost").value.trim(),qty=parseInt($("apQty").value,10),img=$("apImg").value.trim();
@@ -722,9 +762,11 @@ table.invtable tr.open td.c-more{display:grid}
     if(img&&!/^https:\/\//.test(img)){flash($("addErr"),"The photo link must start with https://");return}
     var prod={name:$("apName").value.trim(),game:$("apGame").value,section:$("apSection").value,set_name:$("apSet").value,card_number:$("apNum").value,condition:$("apCond").value,
       price:price,qty:qty,keep_listed:$("apKeep").checked};
+    if($("apDesc").value.trim())prod.description=$("apDesc").value.trim();
+    if($("apSection").value==="accessories"){prod.game="accessories";prod.section=$("apCat").value}
     if(cost!=="")prod.cost=parseFloat(cost);if(img)prod.image_url=img;
     rpc("admin_add_product",{p_product:prod}).then(function(d){
-      $("addForm").reset();done($("addDone"),"Added "+prod.name+" ("+d.sku+").");loadInv();
+      $("addForm").reset();done($("addDone"),"Added "+prod.name+" ("+d.sku+").");syncType();loadInv();
     }).catch(function(err){flash($("addErr"),err.message)});
   });
   $("prevInv").onclick=function(){inv.offset=Math.max(0,inv.offset-PAGE);loadInv()};

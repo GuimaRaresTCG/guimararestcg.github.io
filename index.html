@@ -542,7 +542,12 @@ html.qvopen{overflow:hidden}
 .qvscrim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
 .qvbox{position:relative;display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:1.4rem;background:var(--surface);border:1px solid var(--gold);border-radius:18px;padding:1.3rem;max-width:720px;width:100%;max-height:calc(100vh - 2rem);overflow:auto;box-shadow:0 24px 70px #000c;outline:none}
 .qvx{position:absolute;top:.5rem;right:.7rem;background:none;border:0;color:var(--ink);font-size:1.8rem;line-height:1;cursor:pointer;z-index:2}
-.qvface{margin:0;font-size:1.3rem}.qvimg .face.hasimg{aspect-ratio:5/7}
+.qvface{margin:0;font-size:1.3rem}
+.qdesc{white-space:pre-line;color:var(--muted,#b9b19c);font-size:.92rem;line-height:1.5;margin:.4rem 0 .6rem}
+.qvthumbs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:.7rem}
+.qvt{width:52px;height:52px;padding:2px;border-radius:8px;border:2px solid var(--line,#3a3426);background:#fff;cursor:pointer;overflow:hidden}
+.qvt img{width:100%;height:100%;object-fit:contain;display:block}
+.qvt.on{border-color:var(--gold,#d9ad4d)}.qvt:focus-visible{outline:2px solid var(--gold,#d9ad4d);outline-offset:2px}.qvimg .face.hasimg{aspect-ratio:5/7}
 .qvinfo h2{margin:0 1.6rem .2rem 0;font-family:var(--display);font-style:italic;font-size:1.9rem;line-height:1.1}
 .qmeta{margin:0;color:var(--muted)}.qchips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.7rem 0}
 .qchip{border:1px solid var(--line);background:var(--deep);border-radius:999px;padding:.15rem .7rem;font-size:.82rem}
@@ -1247,15 +1252,21 @@ html.qvopen{overflow:hidden}
     return '<h2 class="grp">New arrivals</h2><div class="newrow">'+list.map(function(r){var x=[r.name,condStr(r),priceStr(r),r];return r.section==="singles"?bCard(g,x):card(g.n,x[0],x[1],x[2],r)}).join("")+'</div>';
   }
   // Quick view popup
-  var qvOpener=null;
+  var qvOpener=null,qvGal=[];
+  function qvShow(i){var im=$("qvImg").querySelector(".pimg");if(!im||!qvGal[i])return;im.src=qvGal[i];Array.prototype.forEach.call($("qvImg").querySelectorAll(".qvt"),function(b,j){b.classList.toggle("on",j===i)})}
+  (function(){var x0=null;$("qvImg").addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});
+    $("qvImg").addEventListener("touchend",function(e){if(x0===null||qvGal.length<2)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)<40)return;
+      var cur=0;Array.prototype.forEach.call($("qvImg").querySelectorAll(".qvt"),function(b,j){if(b.classList.contains("on"))cur=j});qvShow((cur+(d<0?1:-1)+qvGal.length)%qvGal.length)},{passive:true})})();
   function openQV(sku,opener){
     var r=INV.bySku[sku];if(!r)return;
     var g=gameById(r.game),ok=STOCK[sku]>0,art=artHtml(r),max=Math.min(MAXQTY,STOCK[sku]||0);
     if(ok&&g)regItem(g,[r.name,condStr(r),priceStr(r),r]);
     $("qvImg").className="qvimg"+(r.section!=="singles"?" qvseal":"");$("qvImg").innerHTML='<div class="'+art.c+' qvface">'+(art.c==="face"?esc(r.name):art.h)+'</div>';
+    qvGal=[r.image_url].concat(Array.isArray(r.images)?r.images:[]).filter(function(u){return u&&/^https:\/\//.test(u)});
+    if(qvGal.length>1)$("qvImg").insertAdjacentHTML("beforeend",'<div class="qvthumbs" role="group" aria-label="Photos">'+qvGal.map(function(u,i){return '<button type="button" class="qvt'+(i?"":" on")+'" data-qvg="'+i+'" aria-label="Photo '+(i+1)+' of '+qvGal.length+'"><img alt="" src="'+esc(u)+'"></button>'}).join("")+'</div>');
     var chips=[r.condition,r.rarity,r.finish].filter(Boolean).map(function(c){return '<span class="qchip">'+esc(c)+'</span>'}).join("");
     $("qvInfo").innerHTML='<h2 id="qvTitle">'+esc(r.name)+'</h2>'
-      +'<p class="qmeta">'+esc([r.set_name,r.card_number].filter(Boolean).join(" · "))+'</p>'+(chips?'<div class="qchips">'+chips+'</div>':'')
+      +'<p class="qmeta">'+esc([r.set_name,r.card_number].filter(Boolean).join(" · "))+'</p>'+(chips?'<div class="qchips">'+chips+'</div>':'')+(r.description?'<p class="qdesc">'+esc(r.description)+'</p>':'')
       +'<div class="qprice">'+(ok?priceStr(r):'<span class="oos">Sold out</span>')+'</div>'
       +(ok?'<p class="qstock">'+(r.qty<=3?'Only '+r.qty+' left':'In stock')+'</p><div class="qrow"><div class="qty" role="group" aria-label="Quantity"><button class="qb" type="button" data-qvq="-1" aria-label="Decrease quantity">&minus;</button><span id="qvN" aria-live="polite">1</span><button class="qb" type="button" data-qvq="1" aria-label="Increase quantity">+</button></div><button class="btn" type="button" id="qvAdd" data-k="'+esc(sku)+'" data-max="'+max+'">Add to cart</button></div>':'<p class="qstock">This one is sold out. <button class="linkbtn" type="button" data-goto="restock" data-qvclose="1">Get restock alerts</button></p>')
       +(r.set_name&&r.section==="singles"?'<button class="linkbtn qmore" type="button" data-qvmore="'+esc(sku)+'">More from '+esc(r.set_name)+' &rarr;</button>':'');
@@ -1269,6 +1280,7 @@ html.qvopen{overflow:hidden}
   $("qv").addEventListener("click",function(e){
     var t=e.target;
     if(t.closest("[data-qvclose]")){closeQV();return}
+    var gb=t.closest("[data-qvg]");if(gb){qvShow(+gb.getAttribute("data-qvg"));return}
     var q=t.closest("[data-qvq]");
     if(q){var n=$("qvN"),mx=+$("qvAdd").getAttribute("data-max"),v=Math.max(1,Math.min(mx,(+n.textContent||1)+(+q.getAttribute("data-qvq"))));n.textContent=v;return}
     if(t.closest("#qvAdd")){
@@ -1785,7 +1797,7 @@ html.qvopen{overflow:hidden}
   window.addEventListener("hashchange",route);route();
   // ---------- inventory loading ----------
   var INV_COLS_OLD="sku,name,game,section,set_name,card_number,condition,price_cents,qty,keep_listed,max_per_order,ship,image_url,description,sort_order,created_at";
-  var INV_COLS=INV_COLS_OLD+",rarity,finish";
+  var INV_COLS2=INV_COLS_OLD+",rarity,finish",INV_COLS=INV_COLS2+",images";
   function pruneCart(){
     var changed=[],k;
     for(k in cart){
@@ -1800,7 +1812,7 @@ html.qvopen{overflow:hidden}
   var INV_REFRESH_MS=60000,invSig="",invAt=0;
   function applyInventory(all){
     var rows=all.filter(function(r){return r&&typeof r.sku==="string"&&r.price_cents>0&&(r.qty>0||r.keep_listed)});
-    var sig=rows.map(function(r){return [r.sku,r.qty,r.price_cents,r.name,r.image_url,r.keep_listed,r.rarity,r.finish,r.set_name,r.card_number].join("|")}).join("~");
+    var sig=rows.map(function(r){return [r.sku,r.qty,r.price_cents,r.name,r.image_url,r.keep_listed,r.rarity,r.finish,r.set_name,r.card_number,(r.images||[]).join(",")].join("|")}).join("~");
     if(INV.on&&sig===invSig)return false;
     invSig=sig;
     INV.rows=rows;INV.bySku={};INV.etb={};STOCK={};INV.on=true;INV.state="ready";
@@ -1825,7 +1837,7 @@ html.qvopen{overflow:hidden}
       return fetch(ACCOUNTS.url+"/rest/v1/products?select="+INV_COLS+"&order=sort_order.asc,name.asc",{headers:h}).then(function(r){
         if(!r.ok){
           // rarity and finish only exist after supabase-admin3.sql has been run, so retry without them
-          if(r.status===400&&INV_COLS!==INV_COLS_OLD){INV_COLS=INV_COLS_OLD;return "retry"}
+          if(r.status===400&&INV_COLS!==INV_COLS_OLD){INV_COLS=INV_COLS===INV_COLS2?INV_COLS_OLD:INV_COLS2;return "retry"}
           throw new Error("inv "+r.status);
         }
         return r.json();
