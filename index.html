@@ -535,8 +535,9 @@ footer{background:#191613;border-top:1px solid var(--line);margin-top:2rem}
 .lpr{color:var(--gold2);font-weight:800;text-align:right}.lpr small{display:block;font-weight:600}.lpr .oos{color:var(--muted)}
 .lrow .btn.add{margin:0;width:auto;padding:.45rem .9rem;font-size:.85rem}
 @media (max-width:600px){.lrow{grid-template-columns:36px minmax(0,1fr) auto;gap:.55rem}.lrow .btn.add{grid-column:1/-1;width:100%}.lth{width:36px;height:50px}}
-.newrow{display:flex;align-items:flex-start;gap:.8rem;overflow-x:auto;padding:.2rem .1rem .8rem;scroll-snap-type:x proximity;margin-bottom:.6rem}
+.newrow{display:flex;align-items:stretch;gap:.8rem;overflow-x:auto;padding:.2rem .1rem .8rem;scroll-snap-type:x proximity;margin-bottom:.6rem}
 .newrow>*{flex:0 0 150px;scroll-snap-align:start}.newrow>.item:not(.bc){flex-basis:200px}
+.newrow>.item h3{min-height:2.6em}.newrow>.item p{min-height:1.4em}.newrow>.item .price{margin-top:auto}.newrow>.item:hover{transform:none}
 html.qvopen{overflow:hidden}
 .qv{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:1rem}.qv[hidden]{display:none}
 .qvscrim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
