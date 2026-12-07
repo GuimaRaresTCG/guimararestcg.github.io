@@ -589,6 +589,7 @@ table.invtable tr.open td.c-more{display:grid}
     var r=inv.rows[+tr.dataset.i],p={};
     FIELDS.forEach(function(f){
       var el=tr.querySelector('[data-f="'+f+'"]'),v;
+      if(!el)return;
       if(f==="active")v=el.checked;
       else if(f==="cost"){var t=el.value.trim();v=t===""?"":parseFloat(t);var o=r.cost==null?"":Number(r.cost);
         if(v===""?o!=="":(o===""||Math.abs(v-o)>0.0001))p.cost=v;return}
