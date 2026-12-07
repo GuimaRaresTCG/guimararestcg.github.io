@@ -313,7 +313,7 @@ table.invtable tr.open td.c-more{display:grid}
           <label>Type<select id="apSection"><option value="singles">Single card</option><option value="etb">Elite Trainer Box</option><option value="boxes">Booster box</option><option value="bundles">Bundle</option><option value="sealed">Other sealed</option><option value="accessories">Accessories</option></select></label>
           <label id="apCatWrap" hidden>Category<select id="apCat"></select></label>
           <label>Set<input type="text" id="apSet"></label>
-          <label style="grid-column:1/-1">Description (optional, shown in the quick view)<textarea id="apDesc" rows="3" maxlength="1000"></textarea></label>
+          <label style="grid-column:1/-1">Description (optional, shown in the quick view)<textarea id="apDesc" rows="3" maxlength="5000"></textarea></label>
           <label>Card number<input type="text" id="apNum"></label>
           <label>Condition<input type="text" id="apCond" placeholder="Near Mint"></label>
           <label>Price ($)<input type="number" id="apPrice" min="0.01" step="0.01" required></label>
@@ -569,7 +569,7 @@ table.invtable tr.open td.c-more{display:grid}
           '<label>'+(acc?'Category':'Type')+selHtml("section",acc?"Category":"Type",secOpts(r),r.section).replace('<option value="" selected>-</option>','').replace('<option value="">-</option>','')+'</label>'+
           (acc?'':'<label>Condition'+selHtml("condition","Condition",CONDS,r.condition)+'</label><label>Rarity'+selHtml("rarity","Rarity",RARS,r.rarity)+'</label><label>Finish'+selHtml("finish","Finish",FINS,r.finish)+'</label>')+
           '<label>Your cost ($)<input type="number" data-f="cost" min="0" step="0.01" value="'+(r.cost==null?"":money(r.cost))+'" aria-label="Your cost"></label>'+
-          (r.section==="singles"&&r.game!=="accessories"?'':'<label class="desc">Description (shown to customers in the quick view)'+("description" in r?'<textarea data-f="description" rows="3" maxlength="1000" aria-label="Description" placeholder="What is in the box, language, edition, anything a buyer should know">'+esc(r.description)+'</textarea>':'<span class="muted" style="display:block;text-transform:none;letter-spacing:0">Run supabase-admin5.sql to turn on descriptions.</span>')+'</label>')+
+          (r.section==="singles"&&r.game!=="accessories"?'':'<label class="desc">Description (shown to customers in the quick view)'+("description" in r?'<textarea data-f="description" rows="3" maxlength="5000" aria-label="Description" placeholder="What is in the box, language, edition, anything a buyer should know">'+esc(r.description)+'</textarea>':'<span class="muted" style="display:block;text-transform:none;letter-spacing:0">Run supabase-admin5.sql to turn on descriptions.</span>')+'</label>')+
           '<div class="gal">'+galHtml(r)+'</div>'+
           '<div class="stat"><small>Profit</small>'+(profit==null?'<span class="muted">-</span>':'<span class="'+(profit>=0?"up":"down")+'">$'+money(profit)+'</span>')+'</div>'+
           '<div class="stat"><small>Market</small>'+(r.market_price>0?'$'+money(r.market_price)+' <span class="'+(diff>0?'up':'down')+'">'+(diff>0?'+':'')+diff.toFixed(0)+'%</span>':'<span class="muted" title="'+esc(r.market_note||"")+'">'+(r.market_note?"?":"-")+'</span>')+'</div>'+
