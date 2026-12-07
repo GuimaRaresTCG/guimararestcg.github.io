@@ -159,6 +159,8 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
 .btnlink:hover{background:var(--accent);color:var(--accent-fg)}
 .who span{max-width:30vw}
 [hidden]{display:none!important}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:#1d1a16;border-top:2px solid #d9ad4d;box-shadow:0 -10px 30px rgba(0,0,0,.5);color:#f3ead8}
+#vApp{padding-bottom:84px}.savebar[hidden]{display:none}.savebar #saveBarText{font-weight:600}
 </style>
 </head>
 <body>
@@ -368,6 +370,7 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
       <div class="row"><button type="button" id="reloadAu">Refresh</button></div>
     </section>
   </div>
+<div class="savebar" id="saveBar" hidden role="region" aria-label="Unsaved changes"><span id="saveBarText"></span><span class="row" style="flex-wrap:nowrap"><button type="button" id="discardAll">Discard all</button><button type="button" class="primary" id="saveAll">Save all changes</button></span></div>
 <datalist id="dlRarity"><option>Common</option><option>Uncommon</option><option>Rare</option><option>Double Rare</option><option>Ultra Rare</option><option>Illustration Rare</option><option>Special Illustration Rare</option><option>Hyper Rare</option><option>Secret Rare</option><option>Promo</option></datalist><datalist id="dlFinish"><option>Holo</option><option>Reverse Holo</option><option>Non-Holo</option><option>Full Art</option></datalist>
 <input type="file" id="photoPick" accept="image/jpeg,image/png,image/webp" hidden>
 </main>
@@ -467,7 +470,7 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
   });
 
   // ---------- Inventory ----------
-  var inv={rows:[],total:0,offset:0,q:"",filter:"",sel:{}},timer=null;
+  var inv={rows:[],total:0,offset:0,q:"",filter:"",sel:{},draft:{}},timer=null;
   var FIELDS=["name","set_name","card_number","condition","rarity","finish","qty","price","cost","active"];
   function loadInv(){
     $("invErr").hidden=true;
@@ -496,6 +499,7 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
         '<td><input type="checkbox" data-f="active"'+(r.active?" checked":"")+' aria-label="Listed in shop"></td>'+
         '<td><span class="row" style="flex-wrap:nowrap"><button type="button" class="primary" data-act="save" disabled>Save</button><button type="button" class="danger" data-act="del">Delete</button></span></td></tr>';
     }).join(""):'<tr><td colspan="15" class="muted" style="padding:18px">No products found.</td></tr>';
+    applyDrafts();
     var from=inv.total?inv.offset+1:0,to=Math.min(inv.offset+PAGE,inv.total);
     $("invCount").textContent=inv.total?("Showing "+from+" to "+to+" of "+inv.total):"";
     $("prevInv").disabled=inv.offset===0;$("nextInv").disabled=inv.offset+PAGE>=inv.total;
@@ -529,10 +533,58 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
   $("invRows").addEventListener("input",function(e){
     if(e.target.dataset.sel)return;
     var tr=e.target.closest("tr");if(!tr||!tr.dataset.i)return;
-    var dirty=Object.keys(rowPatch(tr)).length>0;
+    var r=inv.rows[+tr.dataset.i],p=rowPatch(tr),dirty=Object.keys(p).length>0;
+    if(dirty)inv.draft[r.sku]={p:p,name:r.name};else delete inv.draft[r.sku];
     tr.classList.toggle("dirty",dirty);tr.querySelector('[data-act="save"]').disabled=!dirty;
     if(e.target.dataset.f==="active")tr.classList.toggle("off",!e.target.checked);
+    saveBar();
   });
+  // Unsaved edits are remembered per product, so you can search, page and filter between edits and save everything at once.
+  function applyDrafts(){
+    Array.prototype.forEach.call($("invRows").querySelectorAll("tr[data-i]"),function(tr){
+      var r=inv.rows[+tr.dataset.i],d=r&&inv.draft[r.sku];if(!d)return;
+      Object.keys(d.p).forEach(function(k){
+        var el=tr.querySelector('[data-f="'+k+'"]');if(!el)return;
+        if(k==="active"){el.checked=!!d.p[k];tr.classList.toggle("off",!d.p[k])}else el.value=d.p[k]===""||d.p[k]==null?"":String(d.p[k]);
+      });
+      tr.classList.add("dirty");tr.querySelector('[data-act="save"]').disabled=false;
+    });
+    saveBar();
+  }
+  function saveBar(){
+    var n=Object.keys(inv.draft).length;$("saveBar").hidden=!n;
+    $("saveBarText").textContent=n+(n===1?" product has":" products have")+" unsaved changes";
+  }
+  function validPatch(name,p){
+    if("price" in p&&!(p.price>0))return name+": enter a price above 0.";
+    if("qty" in p&&!(p.qty>=0))return name+": enter a quantity of 0 or more.";
+    if("cost" in p&&p.cost!==""&&!(p.cost>=0))return name+": enter a cost of 0 or more, or leave it empty.";
+    return "";
+  }
+  $("saveAll").addEventListener("click",function(){
+    var skus=Object.keys(inv.draft);if(!skus.length)return;
+    $("invErr").hidden=true;
+    for(var i=0;i<skus.length;i++){var bad=validPatch(inv.draft[skus[i]].name,inv.draft[skus[i]].p);if(bad){flash($("invErr"),"Nothing was saved. "+bad);return}}
+    var btn=$("saveAll"),total=skus.length,okN=0,fails=[],idx=0;
+    btn.disabled=true;$("discardAll").disabled=true;btn.textContent="Saving 0 of "+total+"...";
+    function worker(){
+      if(idx>=skus.length)return Promise.resolve();
+      var sku=skus[idx++],d=inv.draft[sku];
+      return rpc("admin_update_product",{p_sku:sku,p_patch:d.p}).then(function(){
+        okN++;
+        inv.rows.forEach(function(r){if(r.sku===sku)Object.keys(d.p).forEach(function(k){r[k]=d.p[k]===""?null:d.p[k]})});
+        delete inv.draft[sku];
+      }).catch(function(err){fails.push(d.name+": "+err.message)}).then(function(){btn.textContent="Saving "+(okN+fails.length)+" of "+total+"...";return worker()});
+    }
+    Promise.all([worker(),worker(),worker(),worker()]).then(function(){
+      btn.disabled=false;$("discardAll").disabled=false;btn.textContent="Save all changes";
+      renderInvKeep();
+      if(fails.length)flash($("invErr"),okN+" saved, "+fails.length+" failed (still unsaved): "+fails.slice(0,3).join(" | ")+(fails.length>3?" ...":""));
+      if(okN)done($("invDone"),okN+(okN===1?" product saved.":" products saved."));
+    });
+  });
+  $("discardAll").addEventListener("click",function(){inv.draft={};renderInvKeep()});
+  window.addEventListener("beforeunload",function(e){if(Object.keys(inv.draft).length){e.preventDefault();e.returnValue=""}});
   var pendingDel=null;
   $("invRows").addEventListener("click",function(e){
     var b=e.target.closest("button[data-act]");if(!b)return;
@@ -545,7 +597,7 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
       if("cost" in p&&p.cost!==""&&!(p.cost>=0)){flash($("invErr"),"Enter a cost of 0 or more, or leave it empty.");b.disabled=false;return}
       rpc("admin_update_product",{p_sku:r.sku,p_patch:p}).then(function(){
         Object.keys(p).forEach(function(k){r[k]=p[k]===""?null:p[k]});
-        tr.classList.remove("dirty");renderInvKeep();b.textContent="Saved";setTimeout(function(){b.textContent="Save"},1200);
+        delete inv.draft[r.sku];tr.classList.remove("dirty");renderInvKeep();b.textContent="Saved";setTimeout(function(){b.textContent="Save"},1200);
       }).catch(function(err){flash($("invErr"),r.name+": "+err.message);b.disabled=false});
     }else if(b.dataset.act==="del"){
       if(pendingDel!==r.sku){
@@ -553,7 +605,7 @@ tr.dirty td{background:rgba(217,173,77,.14)!important}
         setTimeout(function(){if(pendingDel===r.sku){pendingDel=null;b.textContent="Delete"}},4000);return;
       }
       pendingDel=null;
-      rpc("admin_delete_product",{p_sku:r.sku}).then(function(){delete inv.sel[r.sku];loadInv()}).catch(function(err){flash($("invErr"),err.message)});
+      rpc("admin_delete_product",{p_sku:r.sku}).then(function(){delete inv.sel[r.sku];delete inv.draft[r.sku];loadInv()}).catch(function(err){flash($("invErr"),err.message)});
     }
   });
 
