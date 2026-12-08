@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GuimaRares &amp; Holos – TCG buy, sell, trade</title>
+<title>GuimaRares &amp; Holos – TCG singles and sealed</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -209,6 +209,11 @@ select{font:inherit;padding:.7rem .9rem;border-radius:10px;border:1.5px solid va
 .perks b{display:block;color:var(--gold2)}
 .perks span{color:var(--muted)}
 .signcard{margin:0}
+.signwrap.one{grid-template-columns:minmax(0,28rem)}
+.authform{display:grid;gap:.9rem;margin-top:.2rem}.authform label{display:block;font-weight:700}.authform label input{display:block;margin-top:.3rem}.authform label small{font-weight:400;color:var(--muted)}
+.authform input{width:100%}
+.or{display:flex;align-items:center;gap:.8rem;margin:1rem 0;color:var(--muted);font-size:.85rem}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.linkbtn{background:none;border:0;padding:0;margin:0;font:inherit;color:var(--gold2);text-decoration:underline;cursor:pointer}
 @media (max-width:760px){.signwrap{grid-template-columns:1fr;gap:1.5rem}.hello .btn{width:100%}.prog li{font-size:.75rem}}
 .walletrow{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .walletrow:not(:empty){margin-bottom:.9rem}
@@ -587,7 +592,7 @@ html.qvopen{overflow:hidden}
           <div class="menu"><ul id="menu"></ul></div></li>
         <li><a href="#/accessories" data-nav="accessories">Accessories</a></li>
         <li><a href="#/custom" data-nav="custom">Custom Products</a></li>
-        <li><a href="#/sell" data-nav="sell">Sell &amp; Trade</a></li>
+        <li data-sell><a href="#/sell" data-nav="sell">Sell &amp; Trade</a></li>
         <li class="has-sub"><a href="#/about" data-nav="about">About</a>
           <div class="menu"><ul><li><a href="#/about">About Us</a></li><li><a href="#/faq">FAQ</a></li><li><a href="#/returns">Refund Policy</a></li></ul></div></li>
         <li><a href="#/contact" data-nav="contact">Contact</a></li>
@@ -607,10 +612,10 @@ html.qvopen{overflow:hidden}
       </div>
       <div>
         <h1 tabindex="-1">Rare pulls. <span class="holo">Holo hits.</span> Fair deals.</h1>
-        <p class="lede">We buy, sell and trade trading cards: singles, sealed product and collections. Open since 2026.</p>
+        <p class="lede">Trading card singles, sealed product and accessories, packed with care. Open since 2026.</p>
         <div class="btns">
           <a class="btn" href="#/shop">Shop all products</a>
-          <a class="btn ghost" href="#/sell">Sell or trade with us</a>
+          <a class="btn ghost" data-sell href="#/sell">Sell or trade with us</a>
         </div>
       </div>
     </div>
@@ -666,10 +671,10 @@ html.qvopen{overflow:hidden}
   <section>
     <div class="wrap">
       <h2>More ways to shop</h2>
-      <p class="sub">Protect what you pull, turn your collection into cash, or let us hunt for you.</p>
-      <div class="more">
+      <p class="sub">Protect what you pull, or let us hunt down something special for you.</p>
+      <div class="more two">
         <a class="mcard" href="#/accessories"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><b>Accessories</b><span>Sleeves, deck boxes, binders, toploaders and playmats.</span><i class="go">Shop accessories <em aria-hidden="true">&rarr;</em></i></a>
-        <a class="mcard hot" href="#/sell"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><b>Sell &amp; Trade</b><span>Got a binder or a whole collection? Get an offer in cash or trade credit.</span><i class="go">Get an offer <em aria-hidden="true">&rarr;</em></i></a>
+        <a class="mcard hot" data-sell href="#/sell"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><b>Sell &amp; Trade</b><span>Got a binder or a whole collection? Get an offer in cash or trade credit.</span><i class="go">Get an offer <em aria-hidden="true">&rarr;</em></i></a>
         <a class="mcard" href="#/contact"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><b>Can&rsquo;t find a card?</b><span>Tell us what you are looking for and we will help track it down.</span><i class="go">Send a want list <em aria-hidden="true">&rarr;</em></i></a>
       </div>
     </div>
@@ -825,7 +830,7 @@ html.qvopen{overflow:hidden}
 
 <div class="pg" id="pg-about" data-title="About Us" hidden>
   <div class="wrap">
-    <div class="pghead"><h1 class="ph" tabindex="-1">About Us</h1><p class="sub">A new trading card shop that buys, sells and trades.</p></div>
+    <div class="pghead"><h1 class="ph" tabindex="-1">About Us</h1><p class="sub">A new trading card shop for collectors, run by two collectors.</p></div>
     <p class="lede big">GuimaRares &amp; Holos opened in 2026 for people who love trading cards. We carry singles, booster boxes, booster bundles and sealed product starting with Pokémon, along with accessories and custom-made pieces like deck boxes, caddys and bulk boxes.</p>
     <h2 class="grp">Our story</h2>
     <div class="story">
@@ -847,7 +852,7 @@ html.qvopen{overflow:hidden}
     </div>
     <h2 class="grp">Work with us</h2>
     <div class="trust three">
-      <a href="#/sell"><b>Sell &amp; Trade</b><span>Turn a binder or collection into cash or credit.</span></a>
+      <a data-sell href="#/sell"><b>Sell &amp; Trade</b><span>Turn a binder or collection into cash or credit.</span></a>
       <a href="#/custom"><b>Custom Products</b><span>Deck boxes, caddys and bulk boxes made for you.</span></a>
       <a href="#/contact"><b>Contact us</b><span>Anything else, just ask.</span></a>
     </div>
@@ -862,8 +867,8 @@ html.qvopen{overflow:hidden}
       <details class="qa"><summary>What do you sell?</summary><p>Singles, booster boxes, booster bundles and sealed product for Pokémon right now, with more games coming soon. We also sell accessories and custom products.</p></details>
       <details class="qa"><summary>How do I buy something I see in the shop?</summary><p>Click <b>Add to cart</b> on a product, then check out and pay securely through Square. You do not need an account. If something is out of stock, sign up for restock alerts on the <a href="#/home">home page</a>.</p></details>
       <details class="qa"><summary>How do you describe card condition?</summary><p>Each single is listed with a condition such as Near Mint or Lightly Played. Please check the condition and photos before you buy. See our <a href="#/returns">refund policy</a>.</p></details>
-      <details class="qa"><summary>Do you buy collections?</summary><p>Yes. Send us a list on the <a href="#/sell">Sell &amp; Trade</a> page, and photos on Instagram if you have them and we will reply with an offer.</p></details>
-      <details class="qa"><summary>What is the difference between cash and trade credit?</summary><p>Cash is paid to you for your cards. Trade credit goes toward anything in the shop, and it pays more than cash.</p></details>
+      <details class="qa" data-sell><summary>Do you buy collections?</summary><p>Yes. Send us a list on the <a href="#/sell">Sell &amp; Trade</a> page, and photos on Instagram if you have them and we will reply with an offer.</p></details>
+      <details class="qa" data-sell><summary>What is the difference between cash and trade credit?</summary><p>Cash is paid to you for your cards. Trade credit goes toward anything in the shop, and it pays more than cash.</p></details>
       <details class="qa"><summary>Can you make a custom deck box, caddy or bulk box?</summary><p>Yes. Share your idea on the <a href="#/custom">Custom Products</a> page, and send photos on Instagram. We build a 3D model and a quote for your approval before making anything.</p></details>
       <details class="qa"><summary>Can I return something?</summary><p>No. Every sale is final, with no returns, refunds or exchanges. Please check the condition and photos before you buy. Details are on our <a href="#/returns">Refund Policy</a> page.</p></details>
       <details class="qa"><summary>Are you affiliated with the game publishers?</summary><p>No. We are an independent shop. All game and card names belong to their owners.</p></details>
@@ -899,7 +904,7 @@ html.qvopen{overflow:hidden}
       <h2>Information we collect</h2>
       <p>We collect what you give us: your name, email address, messages, details about cards you want to sell or trade, and any photos you send us for a custom product request. If we offer online payment, your payment is handled by a third-party payment processor, and we do not store your full card number. We may also collect basic technical data, such as your browser type and pages visited, if we use analytics.</p>
       <h2>Accounts and order history</h2>
-      <p>You never need an account to buy from us. If you choose to sign in with Google, we receive your name and email address from Google (never your Google password) and store them with your order history (items, totals, shipping address, status and tracking number) so you can view your orders. Sign-in is provided by third-party services, Google and Supabase. You can ask us to delete your account and the data tied to it through our <a href="#/contact">Contact</a> page, except where we must keep records for tax or legal reasons.</p>
+      <p>You never need an account to buy from us. If you choose to create an account, we store your email address and a securely scrambled (hashed) password, which we cannot read. If you choose to sign in with Google instead, we receive your name and email address from Google (never your Google password) and store them with your order history (items, totals, shipping address, status and tracking number) so you can view your orders. Sign-in is provided by third-party services, Google and Supabase. You can ask us to delete your account and the data tied to it through our <a href="#/contact">Contact</a> page, except where we must keep records for tax or legal reasons.</p>
       <h2>How we use it</h2>
       <p>We use your information to reply to you, prepare offers and quotes, process and ship orders, handle order issues, and improve the site. We send marketing emails only if you ask to receive them, and every such email will include a way to unsubscribe.</p>
       <h2>Who we share it with</h2>
@@ -983,7 +988,7 @@ html.qvopen{overflow:hidden}
 
 <div class="pg" id="pg-account" data-title="Account" hidden>
   <div class="wrap">
-    <div class="pghead"><h1 class="ph" tabindex="-1">Account</h1><p class="sub">Optional. You can always check out as a guest. Signing in with Google lets you see your order history and tracking.</p></div>
+    <div class="pghead"><h1 class="ph" tabindex="-1">Account</h1><p class="sub">Optional. You can always check out as a guest. Create an account or sign in with Google to see your order history and tracking.</p></div>
     <div id="acctBody"></div>
   </div>
 </div>
@@ -991,10 +996,10 @@ html.qvopen{overflow:hidden}
 </main>
 <footer>
   <div class="wrap fgrid">
-    <div><b class="fbrand">GuimaRares &amp; Holos</b><p>We buy, sell and trade trading cards.</p>
+    <div><b class="fbrand">GuimaRares &amp; Holos</b><p>Trading card singles, sealed product and accessories.</p>
       <p>Online only</p>
       <p class="socs">Follow us <a class="soc" href="https://www.instagram.com/guimararestcg/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @guimararestcg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".7" fill="currentColor"/></svg></a><a class="soc" href="https://www.tiktok.com/@guimararestcg" target="_blank" rel="noopener noreferrer" aria-label="TikTok: @guimararestcg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.3 5 4.6"/></svg></a><a href="https://linktr.ee/guimararestcg" target="_blank" rel="noopener noreferrer">Linktree</a></p></div>
-    <div><b>Help</b><ul><li><a href="#/faq">FAQ</a></li><li><a href="#/returns">Refund Policy</a></li><li><a href="#/sell">Sell &amp; Trade</a></li><li><a href="#/contact">Contact</a></li></ul></div>
+    <div><b>Help</b><ul><li><a href="#/faq">FAQ</a></li><li><a href="#/returns">Refund Policy</a></li><li data-sell><a href="#/sell">Sell &amp; Trade</a></li><li><a href="#/contact">Contact</a></li></ul></div>
     <div><b>Company</b><ul><li><a href="#/about">About Us</a></li><li><a href="#/privacy">Privacy Policy</a></li><li><a href="#/terms">Terms of Service</a></li></ul></div>
   </div>
   <div class="wrap copy">© 2026 GuimaRares &amp; Holos. Not affiliated with any game publisher. All card names belong to their owners.</div>
@@ -1471,7 +1476,7 @@ html.qvopen{overflow:hidden}
     var opts='<option value="">State</option>'+STATES.map(function(s){return '<option>'+s+'</option>'}).join("");
     $("checkoutBody").innerHTML='<div class="cartgrid"><div>'
       +'<form id="coForm" class="cof" novalidate>'
-      +(accountsReady()&&sbUser===null?'<p class="full fine">Have an account? <a href="#/account">Sign in with Google</a> to track this order, or just continue as a guest.</p>':'')
+      +(accountsReady()&&sbUser===null?'<p class="full fine">Have an account? <a href="#/account">Sign in</a> to track this order, or just continue as a guest.</p>':'')
       +'<h3 class="full">Contact</h3>'
       +'<label>Email<input name="email" type="email" required autocomplete="email"></label>'
       +'<label>Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>'
@@ -1563,7 +1568,7 @@ html.qvopen{overflow:hidden}
     function success(b){
       var em=form.email.value.trim();
       var saveNote=b.saveError?'<p class="fine">Test mode note: this order was paid but not saved to accounts. '+esc(String(b.saveError).slice(0,300))+'</p>':"";
-      var acctNote=accountsReady()?(sbUser?'<p>This order will appear in your account order history.</p>':'<p>Want to track it? <a href="#/account">Sign in with Google</a> using <b>'+esc(em)+'</b> and this order will show up in your order history.</p>'):"";
+      var acctNote=accountsReady()?(sbUser?'<p>This order will appear in your account order history.</p>':'<p>Want to track it? <a href="#/account">Sign in or create an account</a> using <b>'+esc(em)+'</b> and this order will show up in your order history.</p>'):"";
       var rec=/^https:\/\//.test(b.receiptUrl||"")?'<p><a href="'+esc(b.receiptUrl)+'" target="_blank" rel="noopener noreferrer">View your receipt</a></p>':"";
       cart={};saveCart();updateBadge();teardownPay();
       $("checkoutBody").innerHTML='<div class="card"><h2>Thank you! Your order is placed.</h2><p>Order #: <b>'+esc(String(b.orderRef||b.orderId||"").slice(0,40))+'</b></p><p>A receipt is on its way to your email. We will email tracking once your order ships.</p>'+acctNote+saveNote+rec+'<a class="btn" href="#/shop">Keep shopping</a></div>';
@@ -1605,7 +1610,7 @@ html.qvopen{overflow:hidden}
   }
   // ---------- customer accounts (Supabase) ----------
   // ACCOUNTS values are public (the "anon"/publishable key is designed to be on a website). Never put a secret key here.
-  var sb=null,sbUser=null,sbFailed=false,ordersState=null,cameFromLink=/access_token=/.test(location.hash);
+  var sb=null,sbUser=null,sbFailed=false,ordersState=null,authMode="in",authInfo="",authEmail="",recovering=false,cameFromLink=/access_token=/.test(location.hash);
   function accountsReady(){return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(ACCOUNTS.url)&&String(ACCOUNTS.anonKey).length>20}
   function curParts(){return location.hash.replace(/^#\/?/,"").split("/")}
   function redirectUrl(){return location.origin+location.pathname}
@@ -1630,6 +1635,7 @@ html.qvopen{overflow:hidden}
     loadSb().then(function(c){
       c.auth.onAuthStateChange(function(ev,session){
         sbUser=session?session.user:null;ordersState=null;
+        if(ev==="PASSWORD_RECOVERY")recovering=true;
         if(ev==="SIGNED_IN"&&cameFromLink){cameFromLink=false;location.hash="#/account"}
         refreshAcctViews();
       });
@@ -1689,6 +1695,12 @@ html.qvopen{overflow:hidden}
     if(!accountsReady()){el.innerHTML='<div class="banner">Accounts are not open yet. You do not need one to order. Just check out as a guest.</div><a class="btn" href="#/shop">Start shopping</a>';return}
     if(sbFailed){el.innerHTML='<div class="banner">We could not load sign-in right now. Please refresh the page. You can still check out as a guest.</div>';return}
     if(sbUser===undefined){el.innerHTML='<p>Loading...</p>';return}
+    if(sbUser&&recovering){
+      el.innerHTML='<div class="signwrap one"><div class="card signcard"><h3>Choose a new password</h3><p>Pick something you have not used elsewhere. At least 8 characters.</p>'
+        +'<form id="pwForm" class="authform" novalidate><label>New password<input type="password" name="pw" autocomplete="new-password" minlength="8" required></label>'
+        +'<button class="btn" type="submit" style="width:100%">Save new password</button><div class="note" id="emailNote" role="alert"></div></form></div></div>';
+      return;
+    }
     if(sbUser){
       var md=sbUser.user_metadata||{},nm=String(md.full_name||md.name||"").trim(),first=nm.split(/\s+/)[0]||"",ini=(nm||sbUser.email||"?").charAt(0).toUpperCase();
       var cnt=Array.isArray(ordersState)?ordersState.length:null;
@@ -1703,10 +1715,66 @@ html.qvopen{overflow:hidden}
       +'<li><b>Shipping updates</b><span>Status and tracking links as soon as your order ships.</span></li>'
       +'<li><b>Faster checkout</b><span>Your email is filled in for you.</span></li></ul>'
       +'<p class="fine">Accounts are optional. You can always <a href="#/shop">check out as a guest</a>.</p></div>'
-      +'<div class="card signcard"><h3>Sign in</h3><p>Continue with your Google account. We never see your Google password.</p>'
-      +'<button class="btn" type="button" id="googleBtn" style="width:100%">Continue with Google</button><div class="note" id="googleNote" role="alert"></div>'
-      +'<p class="fine">To see an order here, use the same email at checkout as your Google account.</p></div></div>';
+      +'<div class="card signcard">'+authCard()+'</div></div>';
   }
+  function authCard(){
+    var info=authInfo?'<div class="banner" role="status">'+authInfo+'</div>':'';
+    if(authMode==="reset"){
+      return '<h3>Reset your password</h3><p>Enter your email and we will send you a link to choose a new one.</p>'+info
+        +'<form id="emailForm" class="authform" novalidate data-mode="reset"><label>Email<input type="email" name="email" autocomplete="email" required value="'+esc(authEmail)+'"></label>'
+        +'<button class="btn" type="submit" style="width:100%">Send reset link</button><div class="note" id="emailNote" role="alert"></div></form>'
+        +'<p class="fine"><button type="button" class="linkbtn" data-auth="in">Back to sign in</button></p>';
+    }
+    var up=authMode==="up";
+    return '<h3>'+(up?'Create your account':'Sign in')+'</h3>'+info
+      +'<button class="btn" type="button" id="googleBtn" style="width:100%">Continue with Google</button><div class="note" id="googleNote" role="alert"></div>'
+      +'<div class="or"><span>or use your email</span></div>'
+      +'<form id="emailForm" class="authform" novalidate data-mode="'+(up?'up':'in')+'">'
+      +(up?'<label>Your name <small>(optional)</small><input type="text" name="nm" autocomplete="name" maxlength="80"></label>':'')
+      +'<label>Email<input type="email" name="email" autocomplete="email" required value="'+esc(authEmail)+'"></label>'
+      +'<label>Password'+(up?' <small>(at least 8 characters)</small>':'')+'<input type="password" name="pw" autocomplete="'+(up?'new-password':'current-password')+'" minlength="8" required></label>'
+      +'<button class="btn" type="submit" style="width:100%">'+(up?'Create account':'Sign in')+'</button><div class="note" id="emailNote" role="alert"></div></form>'
+      +'<p class="fine">'+(up?'Already have an account? <button type="button" class="linkbtn" data-auth="in">Sign in</button>':'New here? <button type="button" class="linkbtn" data-auth="up">Create an account</button> &middot; <button type="button" class="linkbtn" data-auth="reset">Forgot your password?</button>')+'</p>'
+      +'<p class="fine">To see an order here, use the same email at checkout as your account email.</p>';
+  }
+  function setAuthMode(m){authMode=m;authInfo="";renderAccount()}
+  function authMsg(t){var n=$("emailNote");if(n)n.textContent=t}
+  function validEmail(s){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)}
+  document.addEventListener("submit",function(e){
+    var f=e.target;if(!f||(f.id!=="emailForm"&&f.id!=="pwForm"))return;e.preventDefault();if(!sb)return;
+    var btn=f.querySelector("button[type=submit]"),em=f.email?f.email.value.trim():"",pw=f.pw?f.pw.value:"";
+    function busy(v){if(btn)btn.disabled=v}
+    if(f.id==="pwForm"){
+      if(pw.length<8){authMsg("Please use at least 8 characters.");return}
+      busy(true);sb.auth.updateUser({password:pw}).then(function(r){
+        busy(false);if(r&&r.error){authMsg("We could not save that password. Try a different one, or request a new reset link.");return}
+        recovering=false;authInfo="";renderAccount();
+      }).catch(function(){busy(false);authMsg("Something went wrong. Please try again.")});return;
+    }
+    authEmail=em;var mode=f.getAttribute("data-mode");
+    if(!validEmail(em)){authMsg("Please enter a valid email address.");return}
+    if(mode==="reset"){
+      busy(true);sb.auth.resetPasswordForEmail(em,{redirectTo:redirectUrl()}).then(function(){
+        busy(false);authInfo="If there is an account for <b>"+esc(em)+"</b>, we just sent a link to reset the password. Check your inbox and spam folder.";renderAccount();
+      }).catch(function(){busy(false);authMsg("Something went wrong. Please try again.")});return;
+    }
+    if(pw.length<8){authMsg("Please use a password with at least 8 characters.");return}
+    busy(true);
+    if(mode==="up"){
+      var nm=f.nm?f.nm.value.trim():"";
+      sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:redirectUrl(),data:nm?{full_name:nm}:{}}}).then(function(r){
+        busy(false);var d=r&&r.data;
+        if(r&&r.error){authMsg(/already|registered/i.test(r.error.message||"")?"That email already has an account. Try signing in, or use Google.":/password/i.test(r.error.message||"")?"Please choose a stronger password.":"We could not create the account. Please try again.");return}
+        if(d&&d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){authMsg("That email already has an account. Try signing in, or use Google.");return}
+        if(d&&d.session)return;
+        authMode="in";authInfo="Almost done! We sent a confirmation link to <b>"+esc(em)+"</b>. Click it to finish creating your account. Check your spam folder if you do not see it.";renderAccount();
+      }).catch(function(){busy(false);authMsg("Something went wrong. Please try again.")});return;
+    }
+    sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+      busy(false);
+      if(r&&r.error){var m=r.error.message||"";authMsg(/confirm/i.test(m)?"Please confirm your email first. Use the link we sent when you created the account.":"That email or password is not right. You can reset your password below.");return}
+    }).catch(function(){busy(false);authMsg("Something went wrong. Please try again.")});
+  });
   document.addEventListener("click",function(e){
     var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
     var k=b.getAttribute("data-k");
@@ -1723,6 +1791,7 @@ html.qvopen{overflow:hidden}
       if(act==="rm"||cart[k].qty<1)delete cart[k];
       saveCart();updateBadge();renderCart();return;
     }
+    if(b.getAttribute("data-auth")){setAuthMode(b.getAttribute("data-auth"));return}
     if(b.id==="googleBtn"){
       if(!sb)return;b.disabled=true;
       sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:redirectUrl()}}).then(function(r){
@@ -1777,10 +1846,13 @@ html.qvopen{overflow:hidden}
   })();
 
   // router
+  var SELL_ON=false;
+  if(!SELL_ON){Array.prototype.forEach.call(document.querySelectorAll("[data-sell]"),function(e){e.remove()})}
   var pages=["home","shop","accessories","custom","sell","about","faq","returns","privacy","terms","contact","cart","checkout","account","review"],first=true;
   function route(){
     var parts=location.hash.replace(/^#\/?/,"").split("/");
     var page=pages.indexOf(parts[0])>-1?parts[0]:"home";
+    if(page==="sell"&&!SELL_ON){location.replace("#/");return}
     pages.forEach(function(p){$("pg-"+p).hidden=(p!==page)});
     var navKey={faq:"about",returns:"about",privacy:"",terms:"",review:"",checkout:"cart"}[page];if(navKey===undefined)navKey=page;
     var links=document.querySelectorAll("[data-nav]");
@@ -1790,7 +1862,7 @@ html.qvopen{overflow:hidden}
     if(page==="shop")renderShop(parts[1],parts[2]);
     if(page!=="checkout")teardownPay();if(page==="cart")renderCart();if(page==="checkout")renderCheckout();if(page==="account")renderAccount(parts[1]);
     var t=$("pg-"+page).getAttribute("data-title");
-    document.title=(page==="home"?"GuimaRares & Holos – TCG buy, sell, trade":t.replace("&amp;","&")+" – GuimaRares & Holos");
+    document.title=(page==="home"?"GuimaRares & Holos – TCG singles and sealed":t.replace("&amp;","&")+" – GuimaRares & Holos");
     window.scrollTo(0,0);
     if(!first){var h=$("pg-"+page).querySelector("h1");if(h)h.focus({preventScroll:true})}
     first=false;
