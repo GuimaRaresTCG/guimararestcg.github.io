@@ -297,7 +297,7 @@ table.invtable tr.open td.c-more{display:grid}
 
     <!-- INVENTORY -->
     <section class="card" id="pInv" role="tabpanel" aria-labelledby="tabInv" hidden>
-      <div class="typetabs" id="typeTabs" role="group" aria-label="Product type"><button type="button" data-type="" aria-pressed="true">All</button><button type="button" data-type="singles" aria-pressed="false">Singles</button><button type="button" data-type="sealed" aria-pressed="false">Sealed</button><button type="button" data-type="accessories" aria-pressed="false">Accessories</button></div>
+      <div class="typetabs" id="typeTabs" role="group" aria-label="Product type"><button type="button" data-type="" aria-pressed="true">All</button><button type="button" data-type="singles" aria-pressed="false">Singles</button><button type="button" data-type="sealed" aria-pressed="false">Sealed</button><button type="button" data-type="accessories" aria-pressed="false">Accessories</button><button type="button" data-type="custom" aria-pressed="false">Custom</button></div>
       <div class="row">
         <div class="grow"><input type="search" id="q" placeholder="Search name, set or card number" aria-label="Search products"></div>
         <select id="invFilter" aria-label="Filter products">
@@ -309,14 +309,14 @@ table.invtable tr.open td.c-more{display:grid}
         <summary>Add a product by hand</summary>
         <form class="form" id="addForm" style="margin-top:12px" autocomplete="off">
           <label>Name<input type="text" id="apName" required maxlength="160"></label>
-          <label>Game<select id="apGame"><option value="pokemon">Pokemon</option><option value="magic">Magic</option><option value="onepiece">One Piece</option><option value="yugioh">Yu-Gi-Oh</option><option value="lorcana">Lorcana</option><option value="riftbound">Riftbound</option><option value="dbs">Dragon Ball</option><option value="digimon">Digimon</option><option value="swu">Star Wars</option><option value="fab">Flesh and Blood</option><option value="other">Other</option><option value="accessories">Accessories</option></select></label>
-          <label>Type<select id="apSection"><option value="singles">Single card</option><option value="etb">Elite Trainer Box</option><option value="boxes">Booster box</option><option value="bundles">Bundle</option><option value="sealed">Other sealed</option><option value="accessories">Accessories</option></select></label>
+          <label>Game<select id="apGame"><option value="pokemon">Pokemon</option><option value="magic">Magic</option><option value="onepiece">One Piece</option><option value="yugioh">Yu-Gi-Oh</option><option value="lorcana">Lorcana</option><option value="riftbound">Riftbound</option><option value="dbs">Dragon Ball</option><option value="digimon">Digimon</option><option value="swu">Star Wars</option><option value="fab">Flesh and Blood</option><option value="other">Other</option><option value="accessories">Accessories</option><option value="custom">Custom</option></select></label>
+          <label>Type<select id="apSection"><option value="singles">Single card</option><option value="etb">Elite Trainer Box</option><option value="boxes">Booster box</option><option value="bundles">Bundle</option><option value="sealed">Other sealed</option><option value="accessories">Accessories</option><option value="custom">Custom piece (Custom page)</option></select></label>
           <label id="apCatWrap" hidden>Category<select id="apCat"></select></label>
           <label>Set<input type="text" id="apSet"></label>
           <label style="grid-column:1/-1">Description (optional, shown in the quick view)<textarea id="apDesc" rows="3" maxlength="5000"></textarea></label>
           <label>Card number<input type="text" id="apNum"></label>
           <label>Condition<input type="text" id="apCond" placeholder="Near Mint"></label>
-          <label>Price ($)<input type="number" id="apPrice" min="0.01" step="0.01" required></label>
+          <label id="apPriceLbl">Price ($)<input type="number" id="apPrice" min="0.01" step="0.01" required></label>
           <label>Your cost ($)<input type="number" id="apCost" min="0" step="0.01"></label>
           <label>Quantity<input type="number" id="apQty" min="0" step="1" value="1"></label>
           <label>Photo link (https)<input type="text" id="apImg"></label>
@@ -519,6 +519,8 @@ table.invtable tr.open td.c-more{display:grid}
   var inv={rows:[],total:0,offset:0,q:"",filter:"",type:"",sel:{},draft:{}},timer=null;
   var FIELDS=["name","description","set_name","card_number","condition","rarity","finish","section","qty","price","cost","active"];
   var ACC_CATS=["Sleeves","Deck Boxes","Binders","Toploaders","Playmats","Other"];
+  var CUST_CATS=["Deck boxes","Card caddys","Bulk boxes","Other"];
+  function isAcc(r){return r.game==="accessories"||r.game==="custom"}
   var SEALED_TYPES=[["singles","Single card"],["etb","Elite Trainer Box"],["boxes","Booster box"],["bundles","Bundle"],["sealed","Other sealed"]];
   var CONDS=["Near Mint","Lightly Played","Moderately Played","Heavily Played","Damaged","Sealed"];
   var RARS=["Common","Uncommon","Rare","Double Rare","Ultra Rare","Illustration Rare","Special Illustration Rare","Hyper Rare","Secret Rare","Promo"];
@@ -539,7 +541,7 @@ table.invtable tr.open td.c-more{display:grid}
     if(list.length>1&&!("images" in r))return Promise.reject(new Error("More than one photo needs supabase-admin5.sql. Run it once (setup guide, Part 11), then refresh."));
     return rpc("admin_update_product",{p_sku:r.sku,p_patch:{image_url:list[0]||"",images:list.slice(1)}}).then(function(){r.image_url=list[0]||null;if("images" in r)r.images=list.slice(1);renderInvKeep()});
   }
-  function secOpts(r){return r.game==="accessories"?ACC_CATS:SEALED_TYPES}
+  function secOpts(r){return r.game==="custom"?CUST_CATS:r.game==="accessories"?ACC_CATS:SEALED_TYPES}
   function loadSetList(){
     rpc("admin_set_list").then(function(rows){$("dlSets").innerHTML=rows.map(function(x){return '<option value="'+esc(x.set_name)+'">'}).join("")}).catch(function(){});
   }
@@ -554,7 +556,7 @@ table.invtable tr.open td.c-more{display:grid}
     $("invRows").innerHTML=inv.rows.length?inv.rows.map(function(r,i){
       var diff=r.market_price>0?((r.price-r.market_price)/r.market_price*100):null;
       var profit=r.cost!=null&&r.cost!==""?(r.price-r.cost):null;
-      var acc=r.game==="accessories";
+      var acc=isAcc(r);
       return '<tr data-i="'+i+'" class="'+(r.active?"":"off")+'">'+
         '<td class="c-sel"><input type="checkbox" data-sel="1"'+(inv.sel[r.sku]?" checked":"")+' aria-label="Select '+esc(r.name)+'"></td>'+
         '<td class="c-img">'+(r.image_url&&/^https:\/\//.test(r.image_url)?'<img class="thumb" loading="lazy" alt="" src="'+esc(r.image_url)+'">':'<div class="thumb"></div>')+'<button type="button" data-act="photo">'+(r.image_url?'Add photos':'Add photo')+'</button></td>'+
@@ -747,13 +749,15 @@ table.invtable tr.open td.c-more{display:grid}
   $("bulkShip").onchange=function(){var v=this.value;this.value="";if(v)runBulk({ship:v==="auto"?"":v},"Shipping type")};
   $("bulkMax").onchange=function(){var v=parseInt(this.value,10);this.value="";if(v)runBulk({max_per_order:v},"Max per order")};
   function syncType(){
-    var acc=$("apSection").value==="accessories";$("apCatWrap").hidden=!acc;
-    if(acc)$("apGame").value="accessories";else if($("apGame").value==="accessories")$("apGame").value="pokemon";
+    var v=$("apSection").value,acc=v==="accessories"||v==="custom";$("apCatWrap").hidden=!acc;
+    if(acc){var list=v==="custom"?CUST_CATS:ACC_CATS;$("apCat").innerHTML=list.map(function(c){return '<option>'+esc(c)+'</option>'}).join("");$("apGame").value=v}
+    else if($("apGame").value==="accessories"||$("apGame").value==="custom")$("apGame").value="pokemon";
+    $("apPriceLbl").firstChild.nodeValue=v==="custom"?"Starting at ($)":"Price ($)";
   }
   $("apCat").innerHTML=ACC_CATS.map(function(c){return '<option>'+esc(c)+'</option>'}).join("");
   $("apSection").addEventListener("change",syncType);
   $("apGame").addEventListener("change",function(){
-    if(this.value==="accessories")$("apSection").value="accessories";else if($("apSection").value==="accessories")$("apSection").value="singles";syncType();
+    if(this.value==="accessories"||this.value==="custom")$("apSection").value=this.value;else if($("apSection").value==="accessories"||$("apSection").value==="custom")$("apSection").value="singles";syncType();
   });
   $("addForm").addEventListener("submit",function(e){
     e.preventDefault();$("addErr").hidden=true;$("addDone").hidden=true;
@@ -765,6 +769,7 @@ table.invtable tr.open td.c-more{display:grid}
       price:price,qty:qty,keep_listed:$("apKeep").checked};
     if($("apDesc").value.trim())prod.description=$("apDesc").value.trim();
     if($("apSection").value==="accessories"){prod.game="accessories";prod.section=$("apCat").value}
+    if($("apSection").value==="custom"){prod.game="custom";prod.section=$("apCat").value;prod.qty=0;prod.keep_listed=true}
     if(cost!=="")prod.cost=parseFloat(cost);if(img)prod.image_url=img;
     rpc("admin_add_product",{p_product:prod}).then(function(d){
       $("addForm").reset();done($("addDone"),"Added "+prod.name+" ("+d.sku+").");syncType();loadInv();
