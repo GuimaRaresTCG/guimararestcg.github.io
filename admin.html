@@ -269,6 +269,11 @@ table.invtable tr.open td.c-more{display:grid}
         <div class="grow"><input type="search" id="ordQ" placeholder="Search name, email or order number" aria-label="Search orders"></div>
         <button type="button" id="reloadOrd">Refresh</button>
       </div>
+      <div class="row" id="shipRow">
+        <button type="button" class="primary" id="expShip">Export for Pirate Ship</button>
+        <label class="muted" style="display:flex;gap:6px;align-items:center">Package weight <input type="number" id="shipOz" min="1" max="1120" step="0.5" value="4" style="width:5.5rem"> oz</label>
+        <span class="muted">Every order marked To ship, as a spreadsheet you upload to Pirate Ship.</span>
+      </div>
       <div class="msg bad" id="ordErr" hidden></div>
       <div class="msg ok" id="ordDone" hidden></div>
       <div id="ordList" style="display:grid;gap:10px"></div>
@@ -1197,6 +1202,38 @@ table.invtable tr.open td.c-more{display:grid}
     if(act==="save")saveOrd(bd,o,ordPatch(bd),b);
     if(act==="ship"){var p=ordPatch(bd);p.status="shipped";if(!p.carrier)p.carrier="USPS";saveOrd(bd,o,p,b)}
   });
+  // ---------- Pirate Ship export ----------
+  try{var oz0=localStorage.getItem("gh_ship_oz");if(oz0&&+oz0>0)$("shipOz").value=oz0}catch(e){}
+  function allToShip(){
+    var all=[];
+    function page(off){
+      return rpc("admin_orders",{p_status:"processing",p_search:"",p_limit:100,p_offset:off}).then(function(d){
+        var rows=d.rows||[];all=all.concat(rows);
+        if(rows.length&&all.length<d.total&&all.length<1000)return page(off+100);
+        return all;
+      });
+    }
+    return page(0);
+  }
+  $("expShip").onclick=function(){
+    var btn=this,oz=parseFloat($("shipOz").value);
+    $("ordErr").hidden=true;$("ordDone").hidden=true;
+    if(!(oz>0&&oz<=1120)){flash($("ordErr"),"Enter the package weight in ounces, for example 4.");return}
+    try{localStorage.setItem("gh_ship_oz",String(oz))}catch(e){}
+    btn.disabled=true;
+    allToShip().then(function(rows){
+      var out=[],skipped=0;
+      rows.forEach(function(o){
+        var a=o.ship_address||{};
+        if(!a.line1||!a.city){skipped++;return}
+        out.push({"Order Number":o.order_ref,"Name":o.name||"","Email":o.email||"","Address Line 1":a.line1,"Address Line 2":a.line2||"","City":a.city,"State":a.state||"","Zip":a.zip||"","Country":"US","Weight (oz)":oz,
+          "Items":(o.items||[]).map(function(i){return i.qty+" x "+i.name}).join("; ")});
+      });
+      if(!out.length){flash($("ordErr"),"No orders are waiting to ship.");return}
+      download("pirateship-"+stamp()+".csv",toCSV(out));
+      var m=$("ordDone");m.textContent="Downloaded "+out.length+" order"+(out.length===1?"":"s")+" for Pirate Ship"+(skipped?". "+(skipped===1?"1 had no shipping address and was left out.":skipped+" had no shipping address and were left out."):".");m.hidden=false;
+    }).catch(function(e){flash($("ordErr"),e.message)}).then(function(){btn.disabled=false});
+  };
   $("ordStatus").onchange=function(){ord.status=this.value;ord.offset=0;loadOrd()};
   $("ordQ").addEventListener("input",function(){clearTimeout(otimer);var v=this.value;otimer=setTimeout(function(){ord.q=v;ord.offset=0;loadOrd()},300)});
   $("reloadOrd").onclick=loadOrd;
