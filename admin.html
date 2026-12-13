@@ -198,13 +198,20 @@ table.invtable tr.open td.c-more{display:grid}
  table.invtable tr{grid-template-columns:28px 84px minmax(0,1fr)}
  table.invtable td.c-name{grid-column:3/4}
  table.invtable td.c-set{grid-column:1/-1}
- table.invtable td.c-qty{grid-column:1/3}
  table.invtable td.c-price{grid-column:3/4}
- table.invtable td.c-listed{grid-column:1/3}
- table.invtable td.c-act{grid-column:3/4;justify-content:flex-end}
+ table.invtable td.c-listed{grid-column:1/-1}
+ table.invtable td.c-act{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}
+ table.invtable td.c-qty{grid-column:1/-1}
  table.invtable td.c-more{grid-column:1/-1}
 }
-}
+.stkpi{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.stkpi div{background:var(--bg,#14110e);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:120px}
+.stkpi b{display:block;font-size:1.7rem;line-height:1.1;color:var(--gold,#e8b931)}
+.stbars{display:flex;align-items:flex-end;gap:3px;height:110px;margin:6px 0 4px;padding:0}
+.stbars i{flex:1;min-width:2px;max-width:26px;background:var(--gold,#e8b931);border-radius:2px 2px 0 0;opacity:.85}
+.stbars i.z{background:var(--line);opacity:1}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:10px}
+.stgrid table{width:100%}
 </style>
 </head>
 <body>
@@ -237,6 +244,8 @@ table.invtable tr.open td.c-more{display:grid}
       <button role="tab" id="tabImport" aria-selected="false" aria-controls="pImport" type="button" tabindex="-1">Import cards</button>
       <button role="tab" id="tabPrices" aria-selected="false" aria-controls="pPrices" type="button" tabindex="-1">Market prices</button>
       <button role="tab" id="tabCoupons" aria-selected="false" aria-controls="pCoupons" type="button" tabindex="-1">Coupons</button>
+      <button role="tab" id="tabCust" aria-selected="false" aria-controls="pCust" type="button" tabindex="-1">Customers</button>
+      <button role="tab" id="tabStats" aria-selected="false" aria-controls="pStats" type="button" tabindex="-1">Stats</button>
       <button role="tab" id="tabSettings" aria-selected="false" aria-controls="pSettings" type="button" tabindex="-1">Settings</button>
       <button role="tab" id="tabBackup" aria-selected="false" aria-controls="pBackup" type="button" tabindex="-1">Backup &amp; history</button>
     </div>
@@ -297,7 +306,7 @@ table.invtable tr.open td.c-more{display:grid}
 
     <!-- INVENTORY -->
     <section class="card" id="pInv" role="tabpanel" aria-labelledby="tabInv" hidden>
-      <div class="typetabs" id="typeTabs" role="group" aria-label="Product type"><button type="button" data-type="" aria-pressed="true">All</button><button type="button" data-type="singles" aria-pressed="false">Singles</button><button type="button" data-type="sealed" aria-pressed="false">Sealed</button><button type="button" data-type="accessories" aria-pressed="false">Accessories</button><button type="button" data-type="custom" aria-pressed="false">Custom</button></div>
+      <div class="typetabs" id="typeTabs" role="group" aria-label="Product type"><button type="button" data-type="" aria-pressed="true">All</button><button type="button" data-type="singles" aria-pressed="false">Singles</button><button type="button" data-type="sealed" aria-pressed="false">Sealed</button><button type="button" data-type="accessories" aria-pressed="false">Accessories</button><button type="button" data-type="custom" aria-pressed="false">Custom</button><button type="button" data-type="stl" aria-pressed="false">STL files</button></div>
       <div class="row">
         <div class="grow"><input type="search" id="q" placeholder="Search name, set or card number" aria-label="Search products"></div>
         <select id="invFilter" aria-label="Filter products">
@@ -310,17 +319,18 @@ table.invtable tr.open td.c-more{display:grid}
         <form class="form" id="addForm" style="margin-top:12px" autocomplete="off">
           <label>Name<input type="text" id="apName" required maxlength="160"></label>
           <label>Game<select id="apGame"><option value="pokemon">Pokemon</option><option value="magic">Magic</option><option value="onepiece">One Piece</option><option value="yugioh">Yu-Gi-Oh</option><option value="lorcana">Lorcana</option><option value="riftbound">Riftbound</option><option value="dbs">Dragon Ball</option><option value="digimon">Digimon</option><option value="swu">Star Wars</option><option value="fab">Flesh and Blood</option><option value="other">Other</option><option value="accessories">Accessories</option><option value="custom">Custom</option></select></label>
-          <label>Type<select id="apSection"><option value="singles">Single card</option><option value="etb">Elite Trainer Box</option><option value="boxes">Booster box</option><option value="bundles">Bundle</option><option value="sealed">Other sealed</option><option value="accessories">Accessories</option><option value="custom">Custom piece (Custom page)</option></select></label>
+          <label>Type<select id="apSection"><option value="singles">Single card</option><option value="etb">Elite Trainer Box</option><option value="boxes">Booster box</option><option value="bundles">Bundle</option><option value="sealed">Other sealed</option><option value="accessories">Accessories</option><option value="custom">Custom piece (Custom page)</option><option value="stl">STL file (sold as a download)</option></select></label>
+          <label id="apFileWrap" hidden style="grid-column:1/-1">STL file (the file customers get after they pay, up to 50 MB)<input type="file" id="apFile" accept=".stl"></label>
           <label id="apCatWrap" hidden>Category<select id="apCat"></select></label>
-          <label>Set<input type="text" id="apSet"></label>
+          <label class="nostl">Set<input type="text" id="apSet"></label>
           <label style="grid-column:1/-1">Description (optional, shown in the quick view)<textarea id="apDesc" rows="3" maxlength="5000"></textarea></label>
-          <label>Card number<input type="text" id="apNum"></label>
-          <label>Condition<input type="text" id="apCond" placeholder="Near Mint"></label>
+          <label class="nostl">Card number<input type="text" id="apNum"></label>
+          <label class="nostl">Condition<input type="text" id="apCond" placeholder="Near Mint"></label>
           <label id="apPriceLbl">Price ($)<input type="number" id="apPrice" min="0.01" step="0.01" required></label>
-          <label>Your cost ($)<input type="number" id="apCost" min="0" step="0.01"></label>
-          <label>Quantity<input type="number" id="apQty" min="0" step="1" value="1"></label>
+          <label class="nostl">Your cost ($)<input type="number" id="apCost" min="0" step="0.01"></label>
+          <label class="nostl">Quantity<input type="number" id="apQty" min="0" step="1" value="1"></label>
           <label>Photo link (https)<input type="text" id="apImg"></label>
-          <label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="apKeep"> Keep listed when sold out</label>
+          <label class="row nostl" style="flex-wrap:nowrap"><input type="checkbox" id="apKeep"> Keep listed when sold out</label>
           <button type="submit" class="primary">Add product</button>
         </form>
         <div class="msg bad" id="addErr" hidden style="margin-top:10px"></div>
@@ -382,6 +392,38 @@ table.invtable tr.open td.c-more{display:grid}
     </section>
 
     <!-- SETTINGS -->
+    <!-- CUSTOMERS -->
+    <section class="card" id="pCust" role="tabpanel" aria-labelledby="tabCust" hidden>
+      <h2>Back-in-stock requests</h2>
+      <p class="muted" style="margin-top:0">People who asked to be emailed when a sold-out item returns. Add stock in Inventory, then press <b>Email them</b>. Each person gets one email, then drops off this list.</p>
+      <div class="msg bad" id="rsErr" hidden></div>
+      <div class="msg ok" id="rsDone" hidden></div>
+      <div class="tablewrap"><table style="min-width:640px"><thead><tr><th>Item</th><th class="num">Waiting</th><th>Stock</th><th></th></tr></thead><tbody id="rsRows"></tbody></table></div>
+      <h2 style="margin-top:26px">Email list</h2>
+      <p class="muted" id="emSummary" style="margin-top:0">Loading...</p>
+      <div class="msg bad" id="emErr" hidden></div>
+      <div class="msg ok" id="emDone" hidden></div>
+      <div class="row" style="margin-bottom:10px">
+        <input type="search" id="emQ" placeholder="Search emails" aria-label="Search emails" style="max-width:260px">
+        <button type="button" id="emCopy">Copy all emails</button>
+        <button type="button" id="emCsv">Download CSV</button>
+      </div>
+      <div class="tablewrap"><table style="min-width:560px"><thead><tr><th>Email</th><th>Joined</th><th>From</th><th></th></tr></thead><tbody id="emRows"></tbody></table></div>
+      <div class="row" style="margin-top:10px"><button type="button" id="emMore" hidden>Show more</button></div>
+      <p class="muted" style="font-size:.86rem">To send a news email, copy the list into your email tool's BCC field or import the CSV. Only people who signed up are on this list.</p>
+    </section>
+
+    <!-- STATS -->
+    <section class="card" id="pStats" role="tabpanel" aria-labelledby="tabStats" hidden>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Visitors</h2>
+        <label class="row" style="gap:8px">Show <select id="visDays" aria-label="Time range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></label>
+      </div>
+      <div class="msg bad" id="visErr" hidden></div>
+      <div id="visBody" class="muted" style="margin-top:12px">Loading...</div>
+      <p class="muted" style="font-size:.86rem;margin-top:16px">Counts only: no cookies, no IP addresses, nothing about who visited. A visit is one browser session. Your own visits count too. Browsers that send Do Not Track are skipped.</p>
+    </section>
+
     <section class="card" id="pSettings" role="tabpanel" aria-labelledby="tabSettings" hidden>
       <h2>Shop settings</h2>
       <p class="lead">These change what customers are charged and what the top banner says. The shop and checkout pick up changes within a minute.</p>
@@ -419,6 +461,7 @@ table.invtable tr.open td.c-more{display:grid}
 <datalist id="dlSets"></datalist>
 <datalist id="dlRarity"><option>Common</option><option>Uncommon</option><option>Rare</option><option>Double Rare</option><option>Ultra Rare</option><option>Illustration Rare</option><option>Special Illustration Rare</option><option>Hyper Rare</option><option>Secret Rare</option><option>Promo</option></datalist><datalist id="dlFinish"><option>Holo</option><option>Reverse Holo</option><option>Non-Holo</option><option>Full Art</option></datalist>
 <input type="file" id="photoPick" accept="image/jpeg,image/png,image/webp" multiple hidden>
+<input type="file" id="stlPick" accept=".stl" hidden>
 </main>
 
 <script>
@@ -494,8 +537,99 @@ table.invtable tr.open td.c-more{display:grid}
     });
   };
 
+
+  // ---------- Customers: restock requests and email list ----------
+  var emOffset=0,emTotal=0,emQT=null;
+  function copyText(text,okEl,okMsg){
+    var ta=function(){var t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(t);done(okEl,okMsg)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){done(okEl,okMsg)},ta);else ta();
+  }
+  function loadCust(){loadRestock();loadEmails(true)}
+  function loadRestock(){
+    $("rsErr").hidden=true;
+    rpc("admin_restock_requests").then(function(rows){
+      $("rsRows").innerHTML=rows.length?rows.map(function(r,i){
+        return '<tr data-sku="'+esc(r.sku)+'" data-n="'+i+'"><td><b>'+esc(r.name)+'</b>'+(r.set_name?'<small class="sub">'+esc(r.set_name)+'</small>':'')+'</td><td class="num">'+r.waiting+'</td>'
+          +'<td>'+(r.in_stock?'<span style="color:#7bd88f">In stock ('+r.qty+')</span>':'<span class="muted">Sold out</span>')+'</td>'
+          +'<td><span class="row" style="flex-wrap:nowrap"><button type="button" data-rs="mail"'+(r.in_stock?'':' disabled title="Add stock first"')+'>Email them</button><button type="button" data-rs="copy">Copy emails</button><button type="button" class="danger" data-rs="clear">Clear</button></span></td></tr>';
+      }).join(""):'<tr><td colspan="4" class="muted" style="padding:14px">No one is waiting on a restock.</td></tr>';
+    }).catch(function(e){
+      var m=/function|does not exist|schema cache/i.test(e.message)?"Run supabase-admin7.sql in Supabase first (setup guide, Part 14).":e.message;
+      flash($("rsErr"),m);$("rsRows").innerHTML="";
+    });
+  }
+  $("rsRows").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-rs]");if(!b)return;
+    var tr=b.closest("tr"),sku=tr.getAttribute("data-sku"),act=b.getAttribute("data-rs"),name=tr.querySelector("b").textContent;
+    $("rsErr").hidden=true;
+    if(act==="copy"){rpc("admin_restock_emails",{p_sku:sku}).then(function(list){copyText(list.join(", "),$("rsDone"),"Copied "+list.length+" email"+(list.length===1?"":"s")+" for "+name+".")}).catch(function(er){flash($("rsErr"),er.message)});return}
+    if(act==="clear"){if(!confirm("Remove everyone waiting on "+name+" without emailing them?"))return;rpc("admin_restock_clear",{p_sku:sku}).then(function(){done($("rsDone"),"Cleared the list for "+name+".");loadRestock()}).catch(function(er){flash($("rsErr"),er.message)});return}
+    if(act==="mail"){
+      if(!confirm("Email everyone waiting on "+name+" now?"))return;
+      b.disabled=true;b.textContent="Sending...";
+      fetch(WORKER_API+"/notify-restock",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sku:sku})})
+        .then(function(r){return r.json().catch(function(){return {}}).then(function(d){
+          if(!r.ok)throw new Error(d.message||"The emails could not be sent.");
+          done($("rsDone"),"Emailed "+d.sent+" "+(d.sent===1?"person":"people")+" about "+name+(d.failed?". "+d.failed+" could not be sent, they are still on the list.":"."));loadRestock();
+        })}).catch(function(er){flash($("rsErr"),name+": "+er.message);b.disabled=false;b.textContent="Email them"});
+    }
+  });
+  function loadEmails(reset){
+    if(reset){emOffset=0;$("emRows").innerHTML=""}
+    $("emErr").hidden=true;
+    rpc("admin_subscribers",{p_q:$("emQ").value.trim(),p_limit:100,p_offset:emOffset}).then(function(d){
+      emTotal=d.total;
+      $("emSummary").textContent=d.total+" "+(d.total===1?"address":"addresses")+($("emQ").value.trim()?" match":" on the list")+(d.active!==d.total?" ("+d.active+" subscribed)":"")+".";
+      var html=d.rows.map(function(r){return '<tr data-e="'+esc(r.email)+'"><td>'+esc(r.email)+'</td><td>'+esc(when(r.created_at))+'</td><td>'+esc(r.source||"")+'</td><td><button type="button" class="danger" data-em="del">Remove</button></td></tr>'}).join("");
+      if(reset)$("emRows").innerHTML=html||'<tr><td colspan="4" class="muted" style="padding:14px">No one has signed up yet.</td></tr>';else $("emRows").insertAdjacentHTML("beforeend",html);
+      emOffset+=d.rows.length;$("emMore").hidden=emOffset>=emTotal;
+    }).catch(function(e){
+      var m=/function|does not exist|schema cache/i.test(e.message)?"Run supabase-admin7.sql in Supabase first (setup guide, Part 14).":e.message;
+      flash($("emErr"),m);$("emSummary").textContent="";
+    });
+  }
+  $("emQ").addEventListener("input",function(){clearTimeout(emQT);emQT=setTimeout(function(){loadEmails(true)},300)});
+  $("emMore").onclick=function(){loadEmails(false)};
+  $("emRows").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-em]");if(!b)return;var em=b.closest("tr").getAttribute("data-e");
+    if(!confirm("Remove "+em+" from the email list?"))return;
+    rpc("admin_subscriber_remove",{p_email:em}).then(function(){done($("emDone"),"Removed "+em+".");loadEmails(true)}).catch(function(er){flash($("emErr"),er.message)});
+  });
+  $("emCopy").onclick=function(){rpc("admin_subscribers_export").then(function(list){copyText(list.join(", "),$("emDone"),"Copied "+list.length+" email"+(list.length===1?"":"s")+".")}).catch(function(er){flash($("emErr"),er.message)})};
+  $("emCsv").onclick=function(){
+    rpc("admin_subscribers_export").then(function(list){
+      var csv="email\n"+list.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join("\n")+"\n";
+      var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="email-list-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();document.body.removeChild(a);
+    }).catch(function(er){flash($("emErr"),er.message)});
+  };
+
+  // ---------- Stats ----------
+  function loadStats(){
+    $("visErr").hidden=true;
+    rpc("admin_stats",{p_days:+$("visDays").value||30}).then(renderStats).catch(function(e){
+      var m=/function|does not exist|schema cache/i.test(e.message)?"Run supabase-admin7.sql in Supabase first (setup guide, Part 14).":e.message;
+      flash($("visErr"),m);$("visBody").textContent="";
+    });
+  }
+  $("visDays").onchange=loadStats;
+  var PAGE_NAMES={home:"Home",shop:"Shop (all)",accessories:"Accessories",custom:"Custom products",about:"About",faq:"FAQ",contact:"Contact",cart:"Cart",checkout:"Checkout",account:"Account",saved:"Saved items",item:"Quick view opens",privacy:"Privacy",terms:"Terms",returns:"Refund policy",sell:"Sell and trade",review:"Reviews"};
+  function pageName(p){if(PAGE_NAMES[p])return PAGE_NAMES[p];if(p.indexOf("shop/")===0)return "Shop: "+p.slice(5).replace(/\//g," / ");return p}
+  function renderStats(d){
+    var max=1;d.daily.forEach(function(x){if(x.views>max)max=x.views});
+    var bars=d.daily.map(function(x){var hgt=x.views?Math.max(3,Math.round(x.views/max*100)):2;return '<i class="'+(x.views?"":"z")+'" style="height:'+hgt+'px" title="'+esc(x.day)+": "+x.visits+" visits, "+x.views+" page views"+'"></i>'}).join("");
+    var tbl=function(title,rows,cols){return '<div><h3 style="margin:0 0 6px;font-size:1rem">'+title+'</h3><div class="tablewrap"><table><tbody>'+(rows.length?rows.map(cols).join(""):'<tr><td class="muted" style="padding:12px">Nothing yet.</td></tr>')+'</tbody></table></div></div>'};
+    $("visBody").innerHTML='<div class="stkpi"><div><b>'+d.visits+'</b>visits</div><div><b>'+d.views+'</b>page views</div><div><b>'+(d.visits?(d.views/d.visits).toFixed(1):"0")+'</b>pages per visit</div></div>'
+      +'<div class="muted" style="font-size:.86rem">Page views per day, last '+d.days+' days</div><div class="stbars" role="img" aria-label="Page views per day">'+bars+'</div>'
+      +'<div class="stgrid">'
+      +tbl("Top pages",d.pages,function(p){return '<tr><td>'+esc(pageName(p.page))+'</td><td class="num">'+p.n+'</td></tr>'})
+      +tbl("Most viewed items",d.items,function(p){return '<tr><td>'+esc(p.name)+(p.set_name?'<small class="sub">'+esc(p.set_name)+'</small>':'')+'</td><td class="num">'+p.n+'</td></tr>'})
+      +tbl("Where visitors came from",d.refs,function(p){return '<tr><td>'+esc(p.ref)+'</td><td class="num">'+p.n+'</td></tr>'})
+      +'</div>';
+    $("visBody").className="";
+  }
+
   // ---------- Tabs ----------
-  var TABS=[["tabDash","pDash"],["tabOrders","pOrders"],["tabInv","pInv"],["tabImport","pImport"],["tabPrices","pPrices"],["tabCoupons","pCoupons"],["tabSettings","pSettings"],["tabBackup","pBackup"]];
+  var TABS=[["tabDash","pDash"],["tabOrders","pOrders"],["tabInv","pInv"],["tabImport","pImport"],["tabPrices","pPrices"],["tabCoupons","pCoupons"],["tabCust","pCust"],["tabStats","pStats"],["tabSettings","pSettings"],["tabBackup","pBackup"]];
   function pick(id){
     TABS.forEach(function(t){var on=t[0]===id;$(t[0]).setAttribute("aria-selected",on);$(t[0]).tabIndex=on?0:-1;$(t[1]).hidden=!on});
     if(id==="tabDash")loadDash();
@@ -504,6 +638,8 @@ table.invtable tr.open td.c-more{display:grid}
     if(id==="tabImport")loadHist();
     if(id==="tabPrices")loadPr();
     if(id==="tabCoupons")loadCp();
+    if(id==="tabCust")loadCust();
+    if(id==="tabStats")loadStats();
     if(id==="tabSettings")loadSt();
     if(id==="tabBackup")loadAu();
   }
@@ -520,7 +656,7 @@ table.invtable tr.open td.c-more{display:grid}
   var FIELDS=["name","description","set_name","card_number","condition","rarity","finish","section","qty","price","cost","active"];
   var ACC_CATS=["Sleeves","Deck Boxes","Binders","Toploaders","Playmats","Other"];
   var CUST_CATS=["Deck boxes","Card caddys","Bulk boxes","Other"];
-  function isAcc(r){return r.game==="accessories"||r.game==="custom"}
+  function isAcc(r){return r.game==="accessories"||r.game==="custom"||r.game==="stl"}
   var SEALED_TYPES=[["singles","Single card"],["etb","Elite Trainer Box"],["boxes","Booster box"],["bundles","Bundle"],["sealed","Other sealed"]];
   var CONDS=["Near Mint","Lightly Played","Moderately Played","Heavily Played","Damaged","Sealed"];
   var RARS=["Common","Uncommon","Rare","Double Rare","Ultra Rare","Illustration Rare","Special Illustration Rare","Hyper Rare","Secret Rare","Promo"];
@@ -541,7 +677,7 @@ table.invtable tr.open td.c-more{display:grid}
     if(list.length>1&&!("images" in r))return Promise.reject(new Error("More than one photo needs supabase-admin5.sql. Run it once (setup guide, Part 11), then refresh."));
     return rpc("admin_update_product",{p_sku:r.sku,p_patch:{image_url:list[0]||"",images:list.slice(1)}}).then(function(){r.image_url=list[0]||null;if("images" in r)r.images=list.slice(1);renderInvKeep()});
   }
-  function secOpts(r){return r.game==="custom"?CUST_CATS:r.game==="accessories"?ACC_CATS:SEALED_TYPES}
+  function secOpts(r){return r.game==="stl"?["stl"]:r.game==="custom"?CUST_CATS:r.game==="accessories"?ACC_CATS:SEALED_TYPES}
   function loadSetList(){
     rpc("admin_set_list").then(function(rows){$("dlSets").innerHTML=rows.map(function(x){return '<option value="'+esc(x.set_name)+'">'}).join("")}).catch(function(){});
   }
@@ -550,7 +686,33 @@ table.invtable tr.open td.c-more{display:grid}
     var args={p_search:inv.q,p_limit:PAGE,p_offset:inv.offset,p_filter:inv.filter};if(inv.type)args.p_type=inv.type;
     rpc("admin_products",args).then(function(d){
       inv.rows=d.rows;inv.total=d.total;renderInv();
-    }).catch(function(e){flash($("invErr"),inv.type&&/p_type|admin_products/.test(e.message)?"The product tabs need one more setup step: run supabase-admin4.sql (setup guide, Part 10).":e.message)});
+    }).catch(function(e){flash($("invErr"),inv.type==="stl"&&/p_type|admin_products|file_name|function/.test(e.message)?"STL files need one more setup step: run supabase-admin8.sql (setup guide, Part 15).":inv.type&&/p_type|admin_products/.test(e.message)?"The product tabs need one more setup step: run supabase-admin4.sql (setup guide, Part 10).":e.message)});
+  }
+  function fmtBytes(n){n=+n||0;return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
+  var STL_BUCKET="stl-files",STL_MAX=52428800;
+  function safeStlName(n){var b=String(n||"model.stl").replace(/^.*[\\\/]/,"").replace(/\.stl$/i,"").replace(/[^A-Za-z0-9._-]+/g,"_").replace(/^[._-]+|[._-]+$/g,"").slice(0,70);return (b||"model")+".stl"}
+  // a quick look inside the file so a renamed picture or an empty file is caught before it is sold
+  function checkStlFile(f){
+    if(!/\.stl$/i.test(f.name))return Promise.reject(new Error("Please choose a .stl file."));
+    if(f.size>STL_MAX)return Promise.reject(new Error(f.name+" is "+fmtBytes(f.size)+". The limit is 50 MB."));
+    if(f.size<84)return Promise.reject(new Error(f.name+" looks empty."));
+    return f.slice(0,84).arrayBuffer().then(function(buf){
+      var head=String.fromCharCode.apply(null,new Uint8Array(buf,0,5)).toLowerCase();
+      if(head==="solid")return;
+      var tri=new DataView(buf).getUint32(80,true);
+      if(!(tri>0&&84+50*tri<=f.size))throw new Error(f.name+" does not look like an STL model file.");
+    });
+  }
+  // upload to the private bucket, record it, and clean up the file it replaced
+  function putStl(sku,file){
+    var path=sku+"/"+Date.now().toString(36)+"-"+safeStlName(file.name);
+    return sb.storage.from(STL_BUCKET).upload(path,file,{contentType:"application/octet-stream",upsert:false}).then(function(r){
+      if(r.error)throw new Error("The upload failed: "+(r.error.message||"unknown error")+". Check that you ran supabase-admin8.sql.");
+      return rpc("admin_stl_attach",{p_sku:sku,p_path:path,p_name:file.name,p_size:file.size});
+    }).then(function(d){
+      if(d&&d.old_path)sb.storage.from(STL_BUCKET).remove([d.old_path]).catch(function(){});
+      return {path:path};
+    },function(e){sb.storage.from(STL_BUCKET).remove([path]).catch(function(){});throw e});
   }
   function renderInv(){
     $("invRows").innerHTML=inv.rows.length?inv.rows.map(function(r,i){
@@ -560,15 +722,15 @@ table.invtable tr.open td.c-more{display:grid}
       return '<tr data-i="'+i+'" class="'+(r.active?"":"off")+'">'+
         '<td class="c-sel"><input type="checkbox" data-sel="1"'+(inv.sel[r.sku]?" checked":"")+' aria-label="Select '+esc(r.name)+'"></td>'+
         '<td class="c-img">'+(r.image_url&&/^https:\/\//.test(r.image_url)?'<img class="thumb" loading="lazy" alt="" src="'+esc(r.image_url)+'">':'<div class="thumb"></div>')+'<button type="button" data-act="photo">'+(r.image_url?'Add photos':'Add photo')+'</button></td>'+
-        '<td class="c-name"><label>Name<input type="text" data-f="name" value="'+esc(r.name)+'" aria-label="Name"></label><small class="sub">'+esc(r.game)+' / '+esc(r.section)+'</small></td>'+
-        '<td class="c-set"><label>Set<input type="text" data-f="set_name" value="'+esc(r.set_name)+'" aria-label="Set" list="dlSets" placeholder="Pick or type a set"></label></td>'+
-        '<td class="c-qty"><label>Qty<input type="number" data-f="qty" min="0" step="1" value="'+r.qty+'" aria-label="Quantity"></label></td>'+
+        '<td class="c-name"><label>Name<input type="text" data-f="name" value="'+esc(r.name)+'" aria-label="Name"></label><small class="sub">'+(r.game==="stl"?(r.file_name?'STL file: '+esc(r.file_name)+' ('+fmtBytes(r.file_size)+')':'<span class="down">No file attached yet. This product is not for sale.</span>'):esc(r.game)+' / '+esc(r.section))+'</small></td>'+
+        '<td class="c-set">'+(r.game==="stl"?'':'<label>Set<input type="text" data-f="set_name" value="'+esc(r.set_name)+'" aria-label="Set" list="dlSets" placeholder="Pick or type a set"></label>')+'</td>'+
+        '<td class="c-qty">'+(r.game==="stl"?'<span class="muted" title="A file never sells out">Digital</span>':'<label>Qty<input type="number" data-f="qty" min="0" step="1" value="'+r.qty+'" aria-label="Quantity"></label>')+'</td>'+
         '<td class="c-price"><label>Price ($)<input type="number" data-f="price" min="0.01" step="0.01" value="'+money(r.price)+'" aria-label="Price"></label></td>'+
         '<td class="c-listed"><label class="row" style="gap:6px;flex-wrap:nowrap"><input type="checkbox" data-f="active"'+(r.active?" checked":"")+' aria-label="Listed in shop"> Listed</label></td>'+
-        '<td class="c-act"><button type="button" data-act="more" aria-expanded="false">More</button><button type="button" class="danger" data-act="del">Delete</button></td>'+
+        '<td class="c-act">'+(r.game==="stl"?'<button type="button" data-act="stlfile">'+(r.file_name?'Replace file':'Add file')+'</button>':'')+'<button type="button" data-act="more" aria-expanded="false">More</button><button type="button" class="danger" data-act="del">Delete</button></td>'+
         '<td class="c-more">'+
           (acc?'':'<label>Number<input type="text" data-f="card_number" value="'+esc(r.card_number)+'" aria-label="Card number"></label>')+
-          '<label>'+(acc?'Category':'Type')+selHtml("section",acc?"Category":"Type",secOpts(r),r.section).replace('<option value="" selected>-</option>','').replace('<option value="">-</option>','')+'</label>'+
+          (r.game==="stl"?'':'<label>'+(acc?'Category':'Type')+selHtml("section",acc?"Category":"Type",secOpts(r),r.section).replace('<option value="" selected>-</option>','').replace('<option value="">-</option>','')+'</label>')+
           (acc?'':'<label>Condition'+selHtml("condition","Condition",CONDS,r.condition)+'</label><label>Rarity'+selHtml("rarity","Rarity",RARS,r.rarity)+'</label><label>Finish'+selHtml("finish","Finish",FINS,r.finish)+'</label>')+
           '<label>Your cost ($)<input type="number" data-f="cost" min="0" step="0.01" value="'+(r.cost==null?"":money(r.cost))+'" aria-label="Your cost"></label>'+
           (r.section==="singles"&&r.game!=="accessories"?'':'<label class="desc">Description (shown to customers in the quick view)'+("description" in r?'<textarea data-f="description" rows="3" maxlength="5000" aria-label="Description" placeholder="What is in the box, language, edition, anything a buyer should know">'+esc(r.description)+'</textarea>':'<span class="muted" style="display:block;text-transform:none;letter-spacing:0">Run supabase-admin5.sql to turn on descriptions.</span>')+'</label>')+
@@ -666,10 +828,18 @@ table.invtable tr.open td.c-more{display:grid}
   });
   $("discardAll").addEventListener("click",function(){inv.draft={};renderInvKeep()});
   window.addEventListener("beforeunload",function(e){if(Object.keys(inv.draft).length){e.preventDefault();e.returnValue=""}});
-  var pendingDel=null;
+  var pendingDel=null,stlTarget=null;
+  $("stlPick").addEventListener("change",function(){
+    var f=this.files&&this.files[0],t=stlTarget;if(!f||!t)return;
+    $("invErr").hidden=true;t.btn.disabled=true;t.btn.textContent="Uploading "+fmtBytes(f.size)+"...";
+    checkStlFile(f).then(function(){return putStl(t.r.sku,f)}).then(function(){
+      done($("invDone"),(t.r.file_name?"Replaced":"Attached")+" the file for "+t.r.name+": "+f.name+".");loadInv();
+    }).catch(function(e){flash($("invErr"),t.r.name+": "+e.message);t.btn.disabled=false;t.btn.textContent=t.r.file_name?"Replace file":"Add file"});
+  });
   $("invRows").addEventListener("click",function(e){
     var b=e.target.closest("button[data-act]");if(!b)return;
     var tr=b.closest("tr"),r=inv.rows[+tr.dataset.i];
+    if(b.dataset.act==="stlfile"){stlTarget={r:r,btn:b};$("stlPick").value="";$("stlPick").click();return}
     if(b.dataset.act==="photo"){photoTarget={r:r,btn:b};$("photoPick").value="";$("photoPick").click();return}
     if(b.dataset.act==="gdel"||b.dataset.act==="gmain"){
       var g=gal(r),i=+b.dataset.gi;if(b.dataset.act==="gdel")g.splice(i,1);else g.unshift(g.splice(i,1)[0]);
@@ -683,7 +853,11 @@ table.invtable tr.open td.c-more{display:grid}
         setTimeout(function(){if(pendingDel===r.sku){pendingDel=null;b.textContent="Delete"}},4000);return;
       }
       pendingDel=null;
-      rpc("admin_delete_product",{p_sku:r.sku}).then(function(){delete inv.sel[r.sku];delete inv.draft[r.sku];loadInv()}).catch(function(err){flash($("invErr"),err.message)});
+      rpc("admin_delete_product",{p_sku:r.sku}).then(function(){
+        // an STL product also has a private file: forget it and remove it from storage (only after the product itself is gone)
+        if(r.game==="stl")rpc("admin_stl_detach",{p_sku:r.sku}).then(function(p){var path=p||r.file_path;if(path)return sb.storage.from(STL_BUCKET).remove([path])}).catch(function(){});
+        delete inv.sel[r.sku];delete inv.draft[r.sku];loadInv();
+      }).catch(function(err){flash($("invErr"),err.message)});
     }
   });
 
@@ -749,20 +923,40 @@ table.invtable tr.open td.c-more{display:grid}
   $("bulkShip").onchange=function(){var v=this.value;this.value="";if(v)runBulk({ship:v==="auto"?"":v},"Shipping type")};
   $("bulkMax").onchange=function(){var v=parseInt(this.value,10);this.value="";if(v)runBulk({max_per_order:v},"Max per order")};
   function syncType(){
-    var v=$("apSection").value,acc=v==="accessories"||v==="custom";$("apCatWrap").hidden=!acc;
+    var v=$("apSection").value,acc=v==="accessories"||v==="custom",stl=v==="stl";$("apCatWrap").hidden=!acc;
+    $("apFileWrap").hidden=!stl;Array.prototype.forEach.call($("addForm").querySelectorAll(".nostl"),function(el){el.hidden=stl});
+    if(stl)$("apGame").value="pokemon";
     if(acc){var list=v==="custom"?CUST_CATS:ACC_CATS;$("apCat").innerHTML=list.map(function(c){return '<option>'+esc(c)+'</option>'}).join("");$("apGame").value=v}
     else if($("apGame").value==="accessories"||$("apGame").value==="custom")$("apGame").value="pokemon";
     $("apPriceLbl").firstChild.nodeValue=v==="custom"?"Starting at ($)":"Price ($)";
+    $("apFile").required=stl;$("apQty").required=false;
   }
   $("apCat").innerHTML=ACC_CATS.map(function(c){return '<option>'+esc(c)+'</option>'}).join("");
   $("apSection").addEventListener("change",syncType);
   $("apGame").addEventListener("change",function(){
     if(this.value==="accessories"||this.value==="custom")$("apSection").value=this.value;else if($("apSection").value==="accessories"||$("apSection").value==="custom")$("apSection").value="singles";syncType();
   });
+  function addStl(price){
+    var f=$("apFile").files&&$("apFile").files[0],name=$("apName").value.trim(),btn=$("addForm").querySelector('button[type="submit"]');
+    if(!f){flash($("addErr"),"Choose the STL file customers will receive.");return}
+    var prod={name:name,price:price};if($("apDesc").value.trim())prod.description=$("apDesc").value.trim();
+    btn.disabled=true;var old=btn.textContent;btn.textContent="Checking file...";
+    checkStlFile(f).then(function(){return rpc("admin_add_stl",{p_product:prod})}).then(function(d){
+      btn.textContent="Uploading "+fmtBytes(f.size)+"...";
+      return putStl(d.sku,f).then(function(){
+        var img=$("apImg").value.trim();
+        $("addForm").reset();syncType();loadInv();
+        done($("addDone"),"Added "+name+" ("+d.sku+"). It is live on the Custom page. Add photos with the Add photo button on its row."+(img?" (The photo link box is ignored for STL files, so use Add photo.)":""));
+      },function(e){
+        loadInv();throw new Error("The product was created but is hidden, because its file did not upload ("+e.message+"). Find it under STL files and press Add file.");
+      });
+    }).catch(function(e){flash($("addErr"),e.message)}).then(function(){btn.disabled=false;btn.textContent=old});
+  }
   $("addForm").addEventListener("submit",function(e){
     e.preventDefault();$("addErr").hidden=true;$("addDone").hidden=true;
     var price=parseFloat($("apPrice").value),cost=$("apCost").value.trim(),qty=parseInt($("apQty").value,10),img=$("apImg").value.trim();
     if(!(price>0)){flash($("addErr"),"Enter a price above 0.");return}
+    if($("apSection").value==="stl"){return addStl(price)}
     if(!(qty>=0)){flash($("addErr"),"Enter a quantity of 0 or more.");return}
     if(img&&!/^https:\/\//.test(img)){flash($("addErr"),"The photo link must start with https://");return}
     var prod={name:$("apName").value.trim(),game:$("apGame").value,section:$("apSection").value,set_name:$("apSet").value,card_number:$("apNum").value,condition:$("apCond").value,
