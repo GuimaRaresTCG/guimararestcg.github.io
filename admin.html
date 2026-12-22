@@ -62,6 +62,16 @@ tr.off td{opacity:.55}
 .msg ul{margin:4px 0 0;padding-left:18px}
 .muted{color:var(--muted)}
 .up{color:var(--ok)} .down{color:var(--bad)}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;max-height:70vh;overflow:auto;padding:2px}
+.stile{display:flex;flex-direction:column;gap:4px;border:1.5px solid var(--line);border-radius:10px;padding:6px;background:var(--field);cursor:pointer;position:relative;min-width:0}
+.stile[hidden]{display:none}
+.stile.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.stile img{width:100%;aspect-ratio:245/337;object-fit:contain;background:rgba(127,127,127,.12);border-radius:6px}
+.stile .nopic{aspect-ratio:245/337;display:grid;place-items:center;border-radius:6px;background:rgba(127,127,127,.12);font-size:.75rem;color:var(--muted)}
+.stile b{font-size:.8rem;line-height:1.2;overflow-wrap:anywhere}
+.stile small{color:var(--muted);font-size:.72rem}
+.stile .chk{position:absolute;top:10px;left:10px;width:20px;height:20px;accent-color:var(--accent)}
+.stile .sqty{width:100%;box-sizing:border-box;padding:3px 6px}
 .drop{border:1.5px dashed var(--line);border-radius:8px;padding:24px 14px;text-align:center;background:var(--field);cursor:pointer;display:block}
 .drop.over{border-color:var(--accent)}
 .drop strong{display:block}
@@ -283,6 +293,46 @@ table.invtable tr.open td.c-more{display:grid}
 
     <!-- IMPORT -->
     <section class="card" id="pImport" role="tabpanel" aria-labelledby="tabImport" hidden>
+      <h2>Add cards from a set</h2>
+      <p class="lead">Pick a Pokémon set, tick the cards you have, and they're added with their official pictures. Card lists and pictures come from the free TCGdex card database.</p>
+      <div class="row">
+        <input type="search" id="setFilter" placeholder="Find a set, for example Surging Sparks" aria-label="Find a set" style="flex:1 1 220px;min-width:0">
+        <select id="setPick" aria-label="Set" style="flex:1 1 220px;min-width:0"><option value="">Loading sets…</option></select>
+      </div>
+      <div class="msg bad" id="setErr" hidden></div>
+      <div id="setBody" hidden style="display:grid;gap:12px">
+        <div class="row">
+          <label>Set name in your shop <input type="text" id="setName" style="min-width:12rem"></label>
+          <label>Condition <select id="setCond"><option>Near Mint</option><option>Lightly Played</option><option>Moderately Played</option><option>Heavily Played</option><option>Damaged</option></select></label>
+          <input type="search" id="setCardFilter" placeholder="Find a card or number" aria-label="Find a card" style="flex:1 1 160px;min-width:0">
+        </div>
+        <div class="row">
+          <button type="button" id="setAll">Select all shown</button>
+          <button type="button" id="setNone">Select none</button>
+          <span class="muted" id="setCount">0 selected</span>
+          <button type="button" class="primary" id="setReview" disabled>Review cards</button>
+        </div>
+        <div class="setgrid" id="setGrid"></div>
+      </div>
+      <h2>Load a whole series</h2>
+      <p class="lead">Adds every card in a series to your inventory with its picture and market price, all at quantity 0. They stay hidden from the shop until you give a card a quantity. In Inventory, choose <b>Out of stock (add a quantity)</b> to find them. Cards you already have are skipped, so running it twice is safe. Use the same set names you use for your CardUploader cards; you can edit a name below before loading.</p>
+      <div class="row">
+        <label><input type="checkbox" id="serSV" checked> Scarlet &amp; Violet</label>
+        <label><input type="checkbox" id="serME" checked> Mega Evolution</label>
+        <button type="button" id="serFind">Show the sets</button>
+      </div>
+      <div class="msg bad" id="serErr" hidden></div>
+      <div id="serBox" hidden style="display:grid;gap:12px">
+        <div class="tablewrap"><table style="min-width:560px">
+          <thead><tr><th><input type="checkbox" id="serAll" checked aria-label="Select all sets"></th><th>Set name in your shop</th><th class="num">Cards</th><th>Status</th><th></th></tr></thead>
+          <tbody id="serRows"></tbody></table></div>
+        <div class="row">
+          <button type="button" class="primary" id="serGo">Load the ticked sets</button>
+          <button type="button" id="serStop" hidden>Stop after this set</button>
+          <span class="muted" id="serProg"></span>
+        </div>
+      </div>
+      <div class="msg ok" id="serDone" hidden></div>
       <h2>Import a CardUploader batch</h2>
       <p class="lead">In CardUploader: Previous Batches, List / Export, Export CSV, Export Shopify. Drop that file here. Cards you already have get more quantity. New cards are added.</p>
       <label class="drop" id="drop" tabindex="0" for="file"><strong>Drop the Shopify products CSV here, or tap to choose it</strong><span class="muted" id="fname">No file chosen</span></label>
@@ -316,7 +366,7 @@ table.invtable tr.open td.c-more{display:grid}
         <div class="grow"><input type="search" id="q" placeholder="Search name, set or card number" aria-label="Search products"></div>
         <select id="invFilter" aria-label="Filter products">
           <option value="">All products</option><option value="low">Low stock (1 or 0)</option><option value="nophoto">No photo</option>
-          <option value="nomarket">Pokemon with no market price</option><option value="market">Has a market price</option><option value="hidden">Hidden from shop</option></select>
+          <option value="nomarket">Pokemon with no market price</option><option value="market">Has a market price</option><option value="unstocked">Out of stock (add a quantity)</option><option value="hidden">Hidden from shop</option></select>
         <button type="button" id="reloadInv">Refresh</button>
       </div>
       <details id="addBox">
@@ -640,7 +690,7 @@ table.invtable tr.open td.c-more{display:grid}
     if(id==="tabDash")loadDash();
     if(id==="tabOrders")loadOrd();
     if(id==="tabInv"){loadInv();loadSetList()}
-    if(id==="tabImport")loadHist();
+    if(id==="tabImport"){loadHist();loadSetsOnce()}
     if(id==="tabPrices")loadPr();
     if(id==="tabCoupons")loadCp();
     if(id==="tabCust")loadCust();
@@ -1066,7 +1116,7 @@ table.invtable tr.open td.c-more{display:grid}
     cards=info.cards;var merged=info.raw-cards.length;
     $("impSum").innerHTML="<b>"+cards.length+"</b> different card"+(cards.length===1?"":"s")+", <b>"+info.copies+"</b> cop"+(info.copies===1?"y":"ies")+" in total"+(merged>0?". "+merged+" repeat scan"+(merged===1?"":"s")+" combined":"")+".";
     var w=[];
-    if(cards.length>1&&cards.every(function(c){return c.price===cards[0].price}))w.push("Every card has the same price ($"+cards[0].price.toFixed(2)+"). That is probably CardUploader's default start price, not a market price.");
+    if(cards.length>1&&cards[0].price>0&&cards.every(function(c){return c.price===cards[0].price}))w.push("Every card has the same price ($"+cards[0].price.toFixed(2)+"). That is probably CardUploader's default start price, not a market price.");
     if(cards.some(function(c){return !c.number}))w.push("Some cards have no card number, so market prices cannot be matched for them.");
     $("impWarn").hidden=!w.length;$("impWarn").innerHTML=w.length?"<ul>"+w.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>":"";
     $("impRows").innerHTML=cards.map(function(c,i){
@@ -1074,6 +1124,194 @@ table.invtable tr.open td.c-more{display:grid}
     }).join("");
     $("impReview").hidden=false;$("impDone").hidden=true;checkImp();
   }
+  // ---------- Add cards from a set (TCGdex) ----------
+  var TCG="https://api.tcgdex.net/v2/en",SETS=null,SD=null,setLoading=false;
+  function setMsg(t){if(t){flash($("setErr"),t)}else $("setErr").hidden=true}
+  function tcgGet(path){
+    return fetch(TCG+path).then(function(r){if(!r.ok)throw new Error("bad status");return r.json()});
+  }
+  function fillSets(){
+    var q=($("setFilter").value||"").trim().toLowerCase(),sel=$("setPick"),keep=sel.value;
+    var list=(SETS||[]).filter(function(x){return !q||(x.name||"").toLowerCase().indexOf(q)>=0||(x.id||"").toLowerCase().indexOf(q)>=0});
+    sel.innerHTML='<option value="">'+(list.length?"Choose a set ("+list.length+")":"No set matches")+"</option>"+list.map(function(x){
+      var n=x.cardCount&&(x.cardCount.official||x.cardCount.total);
+      return '<option value="'+esc(x.id)+'">'+esc(x.name)+(n?" ("+n+" cards)":"")+"</option>"}).join("");
+    if(keep&&list.some(function(x){return x.id===keep}))sel.value=keep;
+  }
+  function loadSetsOnce(){
+    if(SETS||setLoading)return;setLoading=true;setMsg("");
+    tcgGet("/sets").then(function(l){SETS=(l||[]).slice().reverse();fillSets()})
+      .catch(function(){$("setPick").innerHTML='<option value="">Could not load sets</option>';setMsg("Could not reach the card database. Check your connection, then open this tab again.")})
+      .then(function(){setLoading=false});
+  }
+  function cardNum(c){
+    var tot=SD&&SD.cardCount&&SD.cardCount.official;
+    return /^\d+$/.test(c.localId||"")&&tot?c.localId+"/"+tot:(c.localId||"");
+  }
+  function selCount(){return $("setGrid").querySelectorAll(".stile.on").length}
+  function syncSel(){var n=selCount();$("setCount").textContent=n+" selected";$("setReview").disabled=!n;$("setReview").textContent=n?"Review "+n+" card"+(n===1?"":"s"):"Review cards"}
+  function pickSet(id){
+    $("setBody").hidden=true;setMsg("");$("setGrid").innerHTML="";SD=null;syncSel();
+    if(!id)return;
+    $("setPick").disabled=true;
+    tcgGet("/sets/"+encodeURIComponent(id)).then(function(d){
+      SD=d;var list=d.cards||[];
+      if(!list.length)throw new Error("empty");
+      $("setName").value=d.name||"";
+      $("setGrid").innerHTML=list.map(function(c,i){
+        return '<label class="stile" data-i="'+i+'" data-k="'+esc(((c.name||"")+" "+(c.localId||"")).toLowerCase())+'">'
+          +'<input type="checkbox" class="chk" aria-label="Select '+esc(c.name||"")+'">'
+          +(c.image?'<img loading="lazy" alt="" src="'+esc(c.image)+'/low.webp">':'<div class="nopic">No picture</div>')
+          +"<b>"+esc(c.name||"")+"</b><small>"+esc(cardNum(c))+'</small>'
+          +'<input type="number" class="sqty" min="1" max="99" value="1" aria-label="Quantity" hidden></label>'}).join("");
+      $("setBody").hidden=false;syncSel();
+    }).catch(function(){setMsg("Could not load that set. Try again, or pick another set.")})
+      .then(function(){$("setPick").disabled=false});
+  }
+  $("setFilter").addEventListener("input",fillSets);
+  $("setPick").addEventListener("change",function(){pickSet(this.value)});
+  $("setGrid").addEventListener("change",function(e){
+    var t=e.target;if(!t.classList.contains("chk"))return;
+    var tile=t.closest(".stile");tile.classList.toggle("on",t.checked);tile.querySelector(".sqty").hidden=!t.checked;syncSel();
+  });
+  $("setGrid").addEventListener("click",function(e){if(e.target.classList.contains("sqty"))e.preventDefault()});
+  $("setCardFilter").addEventListener("input",function(){
+    var q=this.value.trim().toLowerCase();
+    $("setGrid").querySelectorAll(".stile").forEach(function(t){t.hidden=!!q&&t.dataset.k.indexOf(q)<0});
+  });
+  function setAll(on){
+    $("setGrid").querySelectorAll(".stile").forEach(function(t){
+      if(t.hidden&&on)return;var c=t.querySelector(".chk");c.checked=on;t.classList.toggle("on",on);t.querySelector(".sqty").hidden=!on});
+    syncSel();
+  }
+  $("setAll").onclick=function(){setAll(true)};
+  $("setNone").onclick=function(){setAll(false)};
+  $("setReview").onclick=function(){
+    if(!SD)return;
+    var nm=($("setName").value||"").trim();
+    if(!nm){setMsg("Type the set name to use in your shop.");return}
+    setMsg("");$("impErr").hidden=true;
+    var out=[],copies=0;
+    $("setGrid").querySelectorAll(".stile.on").forEach(function(t){
+      var c=SD.cards[+t.dataset.i],q=parseInt(t.querySelector(".sqty").value,10);if(!(q>0))q=1;if(q>99)q=99;
+      out.push({game:"pokemon",name:c.name,set:nm,number:cardNum(c),cond:$("setCond").value,price:0,qty:q,img:c.image?c.image+"/high.webp":"",rarity:"",finish:""});copies+=q;
+    });
+    if(!out.length)return;
+    fileName="Set: "+nm;$("fname").textContent="No file chosen";
+    renderImp({cards:out,raw:out.length,copies:copies});
+    $("impReview").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  // ---------- Load a whole series (TCGdex cards and pictures, Pokemon TCG API market prices) ----------
+  var PTCG="https://api.pokemontcg.io/v2",SER=[],serBusy=false,serStopReq=false,ptcgSets=null;
+  function norm(x){return String(x||"").toLowerCase().replace(/[^a-z0-9]+/g,"")}
+  function numKey(n){var t=String(n||"").replace(/\/.*$/,"").trim().toLowerCase();return /^\d+$/.test(t)?String(parseInt(t,10)):t}
+  function getJSON(url,ms){
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},ms||20000);
+    return fetch(url,{signal:ctl.signal}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("status "+r.status);return r.json()},function(e){clearTimeout(tm);throw e});
+  }
+  function getJSONretry(url){return getJSON(url).catch(function(){return new Promise(function(r){setTimeout(r,1200)}).then(function(){return getJSON(url)})})}
+  function pickMarket(t){
+    var pr=t&&t.prices;if(!pr)return null;
+    var order=["normal","holofoil","reverseHolofoil","1stEditionHolofoil","1stEditionNormal","unlimitedHolofoil"];
+    for(var i=0;i<order.length;i++){var v=pr[order[i]];if(v){var m=v.market>0?v.market:(v.mid>0?v.mid:0);if(m>0)return m}}
+    return null;
+  }
+  function startPrice(m){return m?Math.max(0.25,Math.round(Math.round(m/0.05)*0.05*100)/100):0.25}
+  function ptcgPrices(setName){
+    var go=ptcgSets?Promise.resolve(ptcgSets):getJSONretry(PTCG+"/sets?select=id,name").then(function(d){ptcgSets=d.data||[];return ptcgSets});
+    return go.then(function(list){
+      var key=norm(setName),hit=list.filter(function(x){return norm(x.name)===key})[0];
+      if(!hit)return null;
+      var out={};
+      function page(n){
+        return getJSONretry(PTCG+"/cards?q="+encodeURIComponent("set.id:"+hit.id)+"&pageSize=250&page="+n+"&select=number,rarity,tcgplayer").then(function(d){
+          (d.data||[]).forEach(function(c){out[numKey(c.number)]={m:pickMarket(c.tcgplayer),rarity:c.rarity||""}});
+          return (d.data||[]).length>=250&&n<4?page(n+1):out;
+        });
+      }
+      return page(1);
+    });
+  }
+  function serStatus(i,t,bad){var el=$("serSt"+i);if(el){el.textContent=t;el.style.color=bad?"var(--bad)":""}}
+  $("serFind").onclick=function(){
+    var btn=this;$("serErr").hidden=true;$("serDone").hidden=true;
+    var want=[];if($("serSV").checked)want.push(/scarlet/i);if($("serME").checked)want.push(/mega evolution/i);
+    if(!want.length){flash($("serErr"),"Tick at least one series.");return}
+    btn.disabled=true;btn.textContent="Loading…";
+    tcgGet("/series").then(function(list){
+      var chosen=(list||[]).filter(function(x){return want.some(function(re){return re.test(x.name||"")})});
+      if(!chosen.length)throw new Error("none");
+      return Promise.all(chosen.map(function(x){return tcgGet("/series/"+encodeURIComponent(x.id))}));
+    }).then(function(full){
+      SER=[];full.forEach(function(se){(se.sets||[]).forEach(function(x){SER.push({id:x.id,name:x.name,total:(x.cardCount&&(x.cardCount.total||x.cardCount.official))||0,on:true})})});
+      if(!SER.length)throw new Error("none");
+      $("serRows").innerHTML=SER.map(function(x,i){
+        return '<tr><td><input type="checkbox" class="serOn" data-i="'+i+'" checked aria-label="Load '+esc(x.name)+'"></td>'
+          +'<td><input type="text" id="serNm'+i+'" value="'+esc(x.name)+'" maxlength="120" style="width:100%;min-width:12rem"></td>'
+          +'<td class="num">'+(x.total||"")+'</td><td id="serSt'+i+'" class="muted"></td>'
+          +'<td><button type="button" class="serUndo" data-i="'+i+'">Remove unstocked</button></td></tr>'}).join("");
+      $("serAll").checked=true;$("serBox").hidden=false;serCount();
+    }).catch(function(){flash($("serErr"),"Could not load the series list from the card database. Check your connection and try again.")})
+      .then(function(){btn.disabled=false;btn.textContent="Show the sets"});
+  };
+  function serCount(){var n=0,c=0;SER.forEach(function(x,i){var el=document.querySelector('.serOn[data-i="'+i+'"]');if(el&&el.checked){n++;c+=x.total||0}});$("serGo").textContent="Load the "+n+" ticked set"+(n===1?"":"s")+(c?" ("+c+" cards)":"");$("serGo").disabled=!n||serBusy}
+  $("serAll").addEventListener("change",function(){var on=this.checked;document.querySelectorAll(".serOn").forEach(function(el){el.checked=on});serCount()});
+  $("serRows").addEventListener("change",function(e){if(e.target.classList.contains("serOn"))serCount()});
+  $("serStop").onclick=function(){serStopReq=true;this.disabled=true;$("serProg").textContent="Stopping after this set…"};
+  $("serRows").addEventListener("click",function(e){
+    var b=e.target.closest(".serUndo");if(!b||serBusy)return;
+    var i=+b.dataset.i,nm=($("serNm"+i).value||"").trim();
+    if(!nm){flash($("serErr"),"Type the set name first.");return}
+    if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click again to remove";setTimeout(function(){b.dataset.arm="";b.textContent="Remove unstocked"},5000);return}
+    b.disabled=true;$("serErr").hidden=true;
+    rpc("admin_catalog_clear",{p_set:nm}).then(function(d){serStatus(i,d.removed+" unstocked card"+(d.removed===1?"":"s")+" removed")})
+      .catch(function(er){flash($("serErr"),er.message)}).then(function(){b.disabled=false;b.dataset.arm="";b.textContent="Remove unstocked"});
+  });
+  function loadOneSet(i){
+    var x=SER[i],nm=($("serNm"+i).value||"").trim();
+    if(!nm){serStatus(i,"Type a set name",true);return Promise.resolve({added:0,skipped:0,bad:true})}
+    serStatus(i,"Getting the cards…");
+    return tcgGet("/sets/"+encodeURIComponent(x.id)).then(function(d){
+      var list=d.cards||[];if(!list.length)throw new Error("This set has no cards listed.");
+      serStatus(i,"Getting market prices…");
+      var official=d.cardCount&&d.cardCount.official,promo=/^(svp|mep|sve|mee)/i.test(x.id);
+      return ptcgPrices(d.name||x.name).catch(function(){return null}).then(function(pm){
+        var priced=0;
+        var rows=list.map(function(c){
+          var k=numKey(c.localId),hit=pm&&pm[k],m=hit&&hit.m;if(m)priced++;
+          var num=(!promo&&/^\d+$/.test(c.localId||"")&&official)?c.localId+"/"+official:(c.localId||"");
+          return {name:c.name,set_name:nm,card_number:num,price:startPrice(m),image_url:c.image?c.image+"/high.webp":"",rarity:(hit&&hit.rarity)||""};
+        });
+        var added=0,skipped=0,p=Promise.resolve();
+        for(var o=0;o<rows.length;o+=200)(function(chunk){
+          p=p.then(function(){serStatus(i,"Saving… "+(added+skipped)+" of "+rows.length);return rpc("admin_catalog_cards",{p_rows:chunk}).then(function(r){added+=r.added;skipped+=r.skipped})});
+        })(rows.slice(o,o+200));
+        return p.then(function(){
+          serStatus(i,added+" added"+(skipped?", "+skipped+" already there":"")+(pm?"; "+priced+" with market price":"; no market prices found, using $0.25"));
+          return {added:added,skipped:skipped};
+        });
+      });
+    }).catch(function(er){serStatus(i,"Failed: "+er.message,true);return {added:0,skipped:0,bad:true}});
+  }
+  $("serGo").onclick=function(){
+    if(serBusy)return;
+    var todo=[];SER.forEach(function(x,i){var el=document.querySelector('.serOn[data-i="'+i+'"]');if(el&&el.checked)todo.push(i)});
+    if(!todo.length)return;
+    serBusy=true;serStopReq=false;$("serErr").hidden=true;$("serDone").hidden=true;$("serStop").hidden=false;$("serStop").disabled=false;$("serGo").disabled=true;
+    var tot={added:0,skipped:0,bad:0,sets:0},p=Promise.resolve();
+    todo.forEach(function(i,n){
+      p=p.then(function(){
+        if(serStopReq){serStatus(i,"Not loaded (stopped)");return}
+        $("serProg").textContent="Set "+(n+1)+" of "+todo.length;
+        return loadOneSet(i).then(function(r){tot.added+=r.added;tot.skipped+=r.skipped;if(r.bad)tot.bad++;else tot.sets++});
+      });
+    });
+    p.then(function(){
+      serBusy=false;$("serStop").hidden=true;$("serProg").textContent="";serCount();
+      var m="Done. "+tot.added+" card"+(tot.added===1?"":"s")+" added across "+tot.sets+" set"+(tot.sets===1?"":"s")+(tot.skipped?" ("+tot.skipped+" were already there)":"")+"."+(tot.bad?" "+tot.bad+" set"+(tot.bad===1?"":"s")+" did not finish. Click the button again to retry them; finished sets are skipped.":"")+" Open Inventory and choose Out of stock (add a quantity).";
+      if(tot.bad&&!tot.added)flash($("serErr"),m);else done($("serDone"),m);
+    });
+  };
   function checkImp(){$("doImport").disabled=!(cards.length&&cards.every(function(c){return c.price>0}))}
   function loadFile(file){
     $("impErr").hidden=true;$("impDone").hidden=true;$("fname").textContent=file.name;fileName=file.name;
