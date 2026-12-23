@@ -367,6 +367,7 @@ table.invtable tr.open td.c-more{display:grid}
         <select id="invFilter" aria-label="Filter products">
           <option value="">All products</option><option value="low">Low stock (1 or 0)</option><option value="nophoto">No photo</option>
           <option value="nomarket">Pokemon with no market price</option><option value="market">Has a market price</option><option value="unstocked">Out of stock (add a quantity)</option><option value="hidden">Hidden from shop</option></select>
+        <button type="button" id="undoBtn" disabled title="Nothing to undo yet">Undo</button>
         <button type="button" id="reloadInv">Refresh</button>
       </div>
       <details id="addBox">
@@ -401,6 +402,7 @@ table.invtable tr.open td.c-more{display:grid}
       </div>
       <div class="msg bad" id="invErr" hidden></div>
       <div class="msg ok" id="invDone" hidden></div>
+      <p class="muted" id="undoLbl" hidden style="margin:.2rem 0 0;font-size:.9rem"></p>
       <div class="invlist"><div class="invhead"><label class="row" style="gap:6px;flex-wrap:nowrap"><input type="checkbox" id="invAll" aria-label="Select all on this page"> Select all on this page</label></div><table class="invtable"><tbody id="invRows"></tbody></table></div>
       <div class="pager"><span class="muted" id="invCount"></span><span class="row"><button type="button" id="prevInv">Previous</button><button type="button" id="nextInv">Next</button></span></div>
       <p class="muted" style="margin:0">Unticking Listed hides a card from the shop without deleting it. Edit as many products as you like, then press Save all changes at the bottom. Tap More on a row for number, condition, rarity, finish, cost and category. Cost is private and never shown to customers.</p>
@@ -728,9 +730,56 @@ table.invtable tr.open td.c-more{display:grid}
     return '<small>Photos ('+g.length+' of 8). The first one is the main photo.</small><div class="gstrip">'+g.map(function(u,i){
       return '<div class="gi"><img alt="" src="'+esc(u)+'">'+(i===0?'<em>Main</em>':'<button type="button" data-act="gmain" data-gi="'+i+'">Make main</button>')+'<button type="button" class="danger" data-act="gdel" data-gi="'+i+'" aria-label="Remove photo '+(i+1)+'">Remove</button></div>'}).join("")+'</div>';
   }
+  // ---------- Undo (this session only: it is cleared when you reload the page) ----------
+  var undoStack=[],undoBusy=false,UNDO_TXT={name:1,description:1,set_name:1,card_number:1,condition:1,rarity:1,finish:1,section:1,ship:1};
+  function oldVal(r,k){
+    var v=r[k];
+    if(v==null)return k==="cost"||UNDO_TXT[k]?"":(k==="keep_listed"||k==="active"?false:v);
+    return k==="price"||k==="cost"?Number(v):v;
+  }
+  function pushUndo(label,fn){undoStack.push({label:label,fn:fn});if(undoStack.length>20)undoStack.shift();undoSync()}
+  function undoSync(){
+    var t=undoStack[undoStack.length-1],b=$("undoBtn");
+    b.disabled=!t;b.title=t?"Undo: "+t.label:"Nothing to undo yet";
+    $("undoLbl").hidden=!t;if(t)$("undoLbl").textContent="Undo will: "+t.label;
+  }
+  function runPatches(list){
+    var idx=0,okN=0,fails=[];
+    function worker(){
+      if(idx>=list.length)return Promise.resolve();
+      var e=list[idx++];
+      return rpc("admin_update_product",{p_sku:e.sku,p_patch:e.old}).then(function(){okN++}).catch(function(err){fails.push(e.name+": "+err.message)}).then(worker);
+    }
+    return Promise.all([worker(),worker(),worker(),worker()]).then(function(){
+      if(fails.length&&!okN)throw new Error(fails.slice(0,3).join(" | "));
+      return {okN:okN,fails:fails};
+    });
+  }
+  function doUndo(){
+    if(undoBusy||!undoStack.length)return;
+    if(Object.keys(inv.draft).length){flash($("invErr"),"Save or discard your unsaved changes first, then undo.");return}
+    var t=undoStack.pop();undoBusy=true;$("undoBtn").disabled=true;$("invErr").hidden=true;
+    t.fn().then(function(m){
+      done($("invDone"),"Undone: "+t.label+(m?" "+m:""));
+    }).catch(function(e){
+      undoStack.push(t);flash($("invErr"),"Could not undo ("+t.label+"): "+e.message);
+    }).then(function(){undoBusy=false;undoSync();loadInv()});
+  }
+  $("undoBtn").onclick=doUndo;
+  document.addEventListener("keydown",function(e){
+    if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||(e.key||"").toLowerCase()!=="z")return;
+    var t=e.target,tag=t&&t.tagName;
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable))return;
+    if($("pInv").hidden)return;
+    e.preventDefault();doUndo();
+  });
   function saveGal(r,list){
     if(list.length>1&&!("images" in r))return Promise.reject(new Error("More than one photo needs supabase-admin5.sql. Run it once (setup guide, Part 11), then refresh."));
-    return rpc("admin_update_product",{p_sku:r.sku,p_patch:{image_url:list[0]||"",images:list.slice(1)}}).then(function(){r.image_url=list[0]||null;if("images" in r)r.images=list.slice(1);renderInvKeep()});
+    var before=gal(r),nm=r.name,sku=r.sku;
+    return rpc("admin_update_product",{p_sku:r.sku,p_patch:{image_url:list[0]||"",images:list.slice(1)}}).then(function(){
+      r.image_url=list[0]||null;if("images" in r)r.images=list.slice(1);renderInvKeep();
+      pushUndo("photos on "+nm,function(){return rpc("admin_update_product",{p_sku:sku,p_patch:{image_url:before[0]||"",images:before.slice(1)}}).then(function(){return ""})});
+    });
   }
   function secOpts(r){return r.game==="stl"?["stl"]:r.game==="custom"?CUST_CATS:r.game==="accessories"?ACC_CATS:SEALED_TYPES}
   function loadSetList(){
@@ -863,13 +912,14 @@ table.invtable tr.open td.c-more{display:grid}
     var skus=Object.keys(inv.draft);if(!skus.length)return;
     $("invErr").hidden=true;
     for(var i=0;i<skus.length;i++){var bad=validPatch(inv.draft[skus[i]].name,inv.draft[skus[i]].p);if(bad){flash($("invErr"),"Nothing was saved. "+bad);return}}
-    var btn=$("saveAll"),total=skus.length,okN=0,fails=[],idx=0;
+    var btn=$("saveAll"),total=skus.length,okN=0,fails=[],idx=0,undoRec=[];
     btn.disabled=true;$("discardAll").disabled=true;btn.textContent="Saving 0 of "+total+"...";
     function worker(){
       if(idx>=skus.length)return Promise.resolve();
       var sku=skus[idx++],d=inv.draft[sku];
       return rpc("admin_update_product",{p_sku:sku,p_patch:d.p}).then(function(){
         okN++;
+        inv.rows.forEach(function(r){if(r.sku===sku){var o={};Object.keys(d.p).forEach(function(k){o[k]=oldVal(r,k)});undoRec.push({sku:sku,name:d.name,old:o})}});
         inv.rows.forEach(function(r){if(r.sku===sku)Object.keys(d.p).forEach(function(k){r[k]=d.p[k]===""?null:d.p[k]})});
         delete inv.draft[sku];
       }).catch(function(err){fails.push(d.name+": "+err.message)}).then(function(){btn.textContent="Saving "+(okN+fails.length)+" of "+total+"...";return worker()});
@@ -878,7 +928,10 @@ table.invtable tr.open td.c-more{display:grid}
       btn.disabled=false;$("discardAll").disabled=false;btn.textContent="Save all changes";
       renderInvKeep();
       if(fails.length)flash($("invErr"),okN+" saved, "+fails.length+" failed (still unsaved): "+fails.slice(0,3).join(" | ")+(fails.length>3?" ...":""));
-      if(okN)done($("invDone"),okN+(okN===1?" product saved.":" products saved."));
+      if(okN)done($("invDone"),okN+(okN===1?" product saved. You can undo it.":" products saved. You can undo it."));
+      if(undoRec.length)pushUndo("saved changes to "+undoRec.length+(undoRec.length===1?" product":" products"),function(){
+        return runPatches(undoRec).then(function(x){return x.fails.length?x.fails.length+" could not be restored.":""});
+      });
     });
   });
   $("discardAll").addEventListener("click",function(){inv.draft={};renderInvKeep()});
@@ -908,7 +961,20 @@ table.invtable tr.open td.c-more{display:grid}
         setTimeout(function(){if(pendingDel===r.sku){pendingDel=null;b.textContent="Delete"}},4000);return;
       }
       pendingDel=null;
+      var snap=JSON.parse(JSON.stringify(r));
       rpc("admin_delete_product",{p_sku:r.sku}).then(function(){
+        if(snap.game==="stl")done($("invDone"),snap.name+" deleted. STL files cannot be undone.");
+        else{
+          done($("invDone"),snap.name+" deleted. You can undo it.");
+          pushUndo("delete "+snap.name,function(){
+            var prod={name:snap.name,game:snap.game,section:snap.section,set_name:snap.set_name,card_number:snap.card_number,condition:snap.condition,price:snap.price,qty:snap.qty,image_url:snap.image_url,description:snap.description,cost:snap.cost,keep_listed:snap.keep_listed,max_per_order:snap.max_per_order,ship:snap.ship};
+            return rpc("admin_add_product",{p_product:prod}).then(function(d){
+              var x={};if(snap.rarity)x.rarity=snap.rarity;if(snap.finish)x.finish=snap.finish;
+              if(Array.isArray(snap.images)&&snap.images.length)x.images=snap.images;if(snap.active===false)x.active=false;
+              return Object.keys(x).length?rpc("admin_update_product",{p_sku:d.sku,p_patch:x}):null;
+            }).then(function(){return "It is back as a new listing."});
+          });
+        }
         // an STL product also has a private file: forget it and remove it from storage (only after the product itself is gone)
         if(r.game==="stl")rpc("admin_stl_detach",{p_sku:r.sku}).then(function(p){var path=p||r.file_path;if(path)return sb.storage.from(STL_BUCKET).remove([path])}).catch(function(){});
         delete inv.sel[r.sku];delete inv.draft[r.sku];loadInv();
@@ -964,8 +1030,19 @@ table.invtable tr.open td.c-more{display:grid}
   $("bulkClear").onclick=function(){inv.sel={};Array.prototype.forEach.call($("invRows").querySelectorAll("input[data-sel]"),function(c){c.checked=false});$("invAll").checked=false;bulkBar()};
   function runBulk(patch,label){
     var skus=selSkus();if(!skus.length)return;$("invErr").hidden=true;$("invDone").hidden=true;
+    var groups={};
+    skus.forEach(function(sk){
+      var r=inv.rows.filter(function(x){return x.sku===sk})[0];if(!r)return;
+      var o={};Object.keys(patch).forEach(function(k){o[k]=oldVal(r,k)});
+      var key=JSON.stringify(o);(groups[key]=groups[key]||{o:o,skus:[]}).skus.push(sk);
+    });
     rpc("admin_bulk_update",{p_skus:skus,p_patch:patch}).then(function(d){
-      inv.sel={};loadInv();done($("invDone"),label+": "+d.changed+" product"+(d.changed===1?"":"s")+" changed.");
+      inv.sel={};loadInv();done($("invDone"),label+": "+d.changed+" product"+(d.changed===1?"":"s")+" changed. You can undo it.");
+      var gl=Object.keys(groups).map(function(k){return groups[k]});
+      if(gl.length)pushUndo(label.toLowerCase()+" on "+skus.length+(skus.length===1?" product":" products"),function(){
+        var p=Promise.resolve();gl.forEach(function(g){p=p.then(function(){return rpc("admin_bulk_update",{p_skus:g.skus,p_patch:g.o})})});
+        return p.then(function(){return ""});
+      });
     }).catch(function(e){flash($("invErr"),e.message)});
   }
   $("bulkBar").addEventListener("click",function(e){
