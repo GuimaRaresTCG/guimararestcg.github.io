@@ -264,6 +264,7 @@ table.invtable tr.open td.c-more{display:grid}
     <section class="card" id="pDash" role="tabpanel" aria-labelledby="tabDash">
       <div class="row"><h2 class="grow">Today at a glance</h2><button type="button" id="reloadDash">Refresh</button></div>
       <div class="msg bad" id="dashErr" hidden></div>
+      <div class="msg bad" id="bkNag" hidden role="status"></div>
       <div class="tiles" id="dashTiles"></div>
       <div class="cols">
         <div style="display:grid;gap:8px;align-content:start"><h2>Low stock (1 or 0 left)</h2><ul class="plain" id="dashLow"></ul></div>
@@ -505,8 +506,12 @@ table.invtable tr.open td.c-more{display:grid}
     <!-- BACKUP -->
     <section class="card" id="pBackup" role="tabpanel" aria-labelledby="tabBackup" hidden>
       <h2>Backups</h2>
-      <p class="lead">Download a copy of your data as a spreadsheet file any time. Keep it somewhere safe.</p>
+      <p class="lead">Download a copy of your data any time. Keep it somewhere safe, such as a cloud drive or a USB stick, not only on this computer.</p>
       <div class="msg bad" id="bkErr" hidden></div>
+      <div class="msg ok" id="bkDone" hidden></div>
+      <div class="row"><button type="button" class="primary" id="expAll">Download everything (one file)</button><span class="muted" id="bkLast"></span></div>
+      <p class="muted" style="margin:.3rem 0 1rem;font-size:.92rem">One file with your products, orders, coupons, email list, restock requests and settings. It does not include photos or STL files (keep your originals), customer sign-in accounts, or card details (Square holds those). It is a safety copy for you to keep. Restoring from it is done by hand with help.</p>
+      <h3 style="margin:.5rem 0 .3rem">Or one at a time, for spreadsheets</h3>
       <div class="row"><button type="button" class="primary" id="expProd">Download products (CSV)</button><button type="button" class="primary" id="expOrd">Download orders (CSV)</button></div>
       <h2>Change history</h2>
       <div class="msg bad" id="auErr" hidden></div>
@@ -1654,6 +1659,35 @@ table.invtable tr.open td.c-more{display:grid}
     rpc("admin_save_set_release",{p_set:b.dataset.set,p_date:v||null}).then(function(){b.disabled=false;done($("srDone"),b.dataset.set+(v?" saved.":" date cleared."))}).catch(function(err){b.disabled=false;flash($("srErr"),err.message)});
   });
 
+  // ---------- Full backup (one file) ----------
+  function bkWhen(){try{return localStorage.getItem("gh_last_backup")||""}catch(e){return ""}}
+  function bkShow(){
+    var w=bkWhen(),el=$("bkLast"),nag=$("bkNag");
+    if(el)el.textContent=w?"Last backup from this device: "+new Date(w).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"No backup downloaded from this device yet.";
+    var days=w?(Date.now()-new Date(w).getTime())/864e5:Infinity;
+    if(nag){nag.hidden=!(days>14);nag.textContent=w?"It has been "+Math.floor(days)+" days since your last backup. Open Backup & history and download a new one.":"You have not downloaded a backup yet. Open Backup & history and press Download everything."}
+  }
+  function bkGet(name,args){return rpc(name,args||{}).then(function(d){return d},function(e){return {__error:e.message}})}
+  $("expAll").onclick=function(){
+    var btn=this;btn.disabled=true;btn.textContent="Collecting your data...";$("bkErr").hidden=true;$("bkDone").hidden=true;
+    var parts=[["products","admin_export_products"],["orders","admin_export_orders"],["coupons","admin_coupons"],["email_list","admin_subscribers_export"],["restock_requests","admin_restock_requests"],["settings","admin_get_settings"]];
+    Promise.all(parts.map(function(x){return bkGet(x[1])})).then(function(res){
+      var out={made_at:new Date().toISOString(),shop:"GuimaRares & Holos",note:"Safety copy from the admin panel."},bad=[],counts=[];
+      parts.forEach(function(x,i){
+        var d=res[i];
+        if(d&&d.__error){bad.push(x[0]);out[x[0]]=null;out[x[0]+"_error"]=d.__error}
+        else{out[x[0]]=d;if(Array.isArray(d)){var L={products:["product","products"],orders:["order","orders"],coupons:["coupon","coupons"],email_list:["email","emails"],restock_requests:["restock request","restock requests"]}[x[0]];counts.push(d.length+" "+(L?L[d.length===1?0:1]:x[0]))}}
+      });
+      if(bad.length===parts.length)throw new Error(res[0].__error||"Could not read your data.");
+      var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));
+      a.download="guimarares-backup-"+stamp()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+      try{localStorage.setItem("gh_last_backup",new Date().toISOString())}catch(e){}
+      bkShow();
+      if(bad.length)flash($("bkErr"),"Saved, but these parts could not be read and are empty in the file: "+bad.join(", ")+".");
+      done($("bkDone"),"Backup downloaded ("+counts.join(", ")+"). Move the file somewhere safe.");
+    }).catch(function(e){flash($("bkErr"),e.message)}).then(function(){btn.disabled=false;btn.textContent="Download everything (one file)"});
+  };
+  bkShow();
   // ---------- Backup and history ----------
   $("expProd").onclick=function(){$("bkErr").hidden=true;rpc("admin_export_products").then(function(rows){download("products-"+stamp()+".csv",toCSV(rows));loadAu()}).catch(function(e){flash($("bkErr"),e.message)})};
   $("expOrd").onclick=function(){$("bkErr").hidden=true;rpc("admin_export_orders").then(function(rows){download("orders-"+stamp()+".csv",toCSV(rows));loadAu()}).catch(function(e){flash($("bkErr"),e.message)})};
