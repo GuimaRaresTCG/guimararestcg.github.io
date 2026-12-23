@@ -670,6 +670,47 @@ html.qvopen{overflow:hidden}
 .dlrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border:1px solid var(--line,#4b4235);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.03)}
 .dlrow b{min-width:0;overflow-wrap:anywhere}
 .dlrow small{display:block;color:var(--muted,#cdc3a8)}
+/* flat design pass */
+body{background:var(--bg)!important}
+.hero{background:none!important}
+.logo3d img{filter:none!important}
+h2{font-style:normal!important;font-weight:700!important;letter-spacing:.005em;font-size:clamp(1.8rem,4vw,2.5rem)!important;color:var(--ink)!important}
+h2::after{content:none!important}
+.mcard b,.card h3{font-style:normal!important;font-weight:700!important;color:var(--ink)!important}
+.btn{background:var(--gold)!important;border-radius:8px!important;box-shadow:none!important;border-color:var(--gold)!important}
+.btn:hover:not([disabled]){transform:none!important;filter:brightness(1.08)!important;box-shadow:none!important}
+.btn.ghost{background:transparent!important;color:var(--gold2)!important}
+.bico{display:none!important}
+.card,.mcard,.trust>*,.item,.featmain,.follow,.restock,.emptyrev,.stile{box-shadow:none!important;border-radius:10px!important;background:var(--surface)!important;border:1px solid var(--line)!important}
+.featmain{min-height:240px}
+.featmain::before,.featmain::after{display:none!important}
+.mcard:hover,.card:hover,.item:hover{transform:none!important}
+.mcard .go{color:var(--gold2)}
+section:has(.follow){display:none}
+.trust>*{padding:1rem}
+.trust b{color:var(--ink)}
+.steps li{border-left-color:var(--line)}
+.pill,.tag{border-radius:6px!important}
+
+.band,.restock,.custom,.mto,[class*="custom"]:not(input):not(label),.featmain{background-image:none!important}
+.restock,.follow{background:var(--surface)!important;border-color:var(--line)!important}
+.tiles a b,.mto a b,.steps li b,.mcard b,.tile b,.tile h3,.item h3,a b{font-style:normal!important}
+.steps li b{font-family:var(--body);font-weight:700}
+*{text-shadow:none!important}
+
+.mtomain,.cat,.mtocats a{background:var(--surface)!important;background-image:none!important;box-shadow:none!important;border-radius:10px!important;border:1px solid var(--line)!important}
+.mtosteps li b{font-style:normal!important;font-family:var(--body)!important;font-weight:700!important;font-size:1.05rem!important;color:var(--ink)!important}
+.mtosteps li::before,.mtosteps li>i,.mtosteps li .n{background:none!important;box-shadow:none!important;border:1.5px solid var(--gold)!important;color:var(--gold2)!important}
+.cat b{font-style:normal!important}
+.eyebrow{border-radius:6px!important}
+.pghead{background:none!important;border:0!important;box-shadow:none!important;padding:2.5rem 0 1rem!important;border-radius:0!important}
+.pghead::before,.pghead::after{display:none!important}
+h1.ph{font-style:normal!important;font-weight:700!important;color:var(--ink)!important}
+.steps li b,.steps li h3{font-style:normal!important;font-family:var(--body)!important;font-weight:700!important;color:var(--ink)!important;font-size:1.05rem!important}
+.steps li::before{font-style:normal!important;background:none!important;color:var(--gold2)!important}
+.steps li>i,.steps .n{background:none!important;border:1.5px solid var(--gold)!important;color:var(--gold2)!important;box-shadow:none!important}
+.hello,.signwrap,.formcard,.doc,.qa{box-shadow:none!important}
+.formcard,.signwrap{border-radius:10px!important}
 </style>
 </head>
 <body>
@@ -706,7 +747,7 @@ html.qvopen{overflow:hidden}
       </div>
       <div>
         <h1 tabindex="-1">Rare pulls. <span class="holo">Holo hits.</span> Fair deals.</h1>
-        <p class="lede">Trading card singles, sealed product and accessories, packed with care. Open since 2026.</p>
+        <p class="lede">Pokémon singles, sealed product and accessories, from two collectors. Online only.</p>
         <div class="btns">
           <a class="btn" href="#/shop">Shop all products</a>
           <a class="btn ghost" data-sell href="#/sell">Sell or trade with us</a>
@@ -731,7 +772,7 @@ html.qvopen{overflow:hidden}
           <ol class="mtosteps">
             <li><b>Share your idea</b><span>Colors, name, artwork. Photos help.</span></li>
             <li><b>Approve the 3D design</b><span>We send a model and a quote.</span></li>
-            <li><b>We make and ship it</b><span>Built to order, just for you.</span></li>
+            <li><b>We make and ship it</b><span>Made after you approve the quote.</span></li>
           </ol>
           <a class="btn" href="#/custom">Request a custom piece</a>
         </div>
@@ -748,7 +789,7 @@ html.qvopen{overflow:hidden}
       <div class="band">
         <div class="bandtxt"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
           <div><h2>Get restock alerts</h2>
-          <p class="sub" style="margin:0">Leave your email and we will tell you when new stock arrives.</p></div>
+          <p class="sub" style="margin:0">Leave your email and we will tell you when new stock lands.</p></div>
         </div>
         <form data-form data-subscribe="home" data-label="Restock alert signup" data-ok="You are on the list. We will email you when new stock arrives.">
           <input type="hidden" name="message" value="Please add me to the restock alerts list.">
@@ -765,7 +806,7 @@ html.qvopen{overflow:hidden}
   <section>
     <div class="wrap">
       <h2>More ways to shop</h2>
-      <p class="sub">Protect what you pull, or let us hunt down something special for you.</p>
+      <p class="sub">Accessories for your cards, and card searches on request.</p>
       <div class="more two">
         <a class="mcard" href="#/accessories"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><b>Accessories</b><span>Sleeves, deck boxes, binders, toploaders and playmats.</span><i class="go">Shop accessories <em aria-hidden="true">&rarr;</em></i></a>
         <a class="mcard hot" data-sell href="#/sell"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><b>Sell &amp; Trade</b><span>Got a binder or a whole collection? Get an offer in cash or trade credit.</span><i class="go">Get an offer <em aria-hidden="true">&rarr;</em></i></a>
@@ -775,20 +816,20 @@ html.qvopen{overflow:hidden}
   </section>
   <section>
     <div class="wrap">
-      <h2>Shop with confidence</h2>
-      <p class="sub">Clear policies and a real person to talk to.</p>
+      <h2>Before you order</h2>
+      <p class="sub">Payment, tracking, support and our policy, in one place.</p>
       <div class="trust">
         <div><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><b>Secure checkout</b><span>Card payments are handled by Square.</span></div>
         <div><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span><b>Track your order</b><span>See status and tracking in your account.</span></div>
-        <a href="#/contact"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><b>Talk to a person</b><span>Send us a message anytime.</span></a>
-        <a href="#/returns"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><b>Clear policies</b><span>All sales are final. Read the details.</span></a>
+        <a href="#/contact"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><b>Talk to us</b><span>Send a message and we reply by email.</span></a>
+        <a href="#/returns"><span class="bico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><b>Final sale</b><span>No returns or refunds. Read the details.</span></a>
       </div>
     </div>
   </section>
   <section>
     <div class="wrap">
       <div class="revhead"><div><h2>Customer reviews</h2>
-      <p class="sub" style="margin:0">Feedback from people who bought from us or sold us cards.</p></div>
+      <p class="sub" style="margin:0">From people who have bought from us.</p></div>
       <a class="btn ghost" href="#/review">Leave a review</a></div>
       <div id="reviewsList"></div>
     </div>
@@ -941,8 +982,7 @@ html.qvopen{overflow:hidden}
       <p>At some point we looked at the stacks of cards and said, <i>what if we did this for real?</i></p>
       <p>So we did. GuimaRares &amp; Holos is the shop we wished we'd found when we started: honest about condition, clear about prices, and run by two people who actually care whether you find the card you're chasing. We want you to feel like part of the community here, not like an order number.</p>
       <p>Whether you're building a collection, hunting one specific card, or cracking packs for fun, you're welcome here. Tell us what you're after, and we'll help you look. And if you pull something great, we want to hear about it.</p>
-      <p>Thanks for being part of our story.</p>
-      <p class="sig">Liz &amp; Leyne</p>
+            <p class="sig">Liz &amp; Leyne</p>
     </div>
     <h2 class="grp">What we stand for</h2>
     <div class="more">
@@ -1109,7 +1149,7 @@ html.qvopen{overflow:hidden}
 </main>
 <footer>
   <div class="wrap fgrid">
-    <div><b class="fbrand">GuimaRares &amp; Holos</b><p>Trading card singles, sealed product and accessories.</p>
+    <div><b class="fbrand">GuimaRares &amp; Holos</b><p>Pokémon singles, sealed product and accessories.</p>
       <p>Online only</p>
       <p class="socs">Follow us <a class="soc" href="https://www.instagram.com/guimararestcg/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @guimararestcg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".7" fill="currentColor"/></svg></a><a class="soc" href="https://www.tiktok.com/@guimararestcg" target="_blank" rel="noopener noreferrer" aria-label="TikTok: @guimararestcg"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.3 5 4.6"/></svg></a><a href="https://linktr.ee/guimararestcg" target="_blank" rel="noopener noreferrer">Linktree</a></p></div>
     <div><b>Help</b><ul><li><a href="#/faq">FAQ</a></li><li><a href="#/returns">Refund Policy</a></li><li data-sell><a href="#/sell">Sell &amp; Trade</a></li><li><a href="#/contact">Contact</a></li></ul></div>
@@ -2013,7 +2053,7 @@ html.qvopen{overflow:hidden}
   function starsHtml(n,label){var s="";for(var i=1;i<=5;i++)s+='<span'+(i<=n?'':' class="off"')+'>\u2605</span>';return '<span class="stars" role="img" aria-label="'+label+'">'+s+'</span>'}
   function renderReviews(){
     var el=$("reviewsList");
-    if(!REVIEWS.length){el.innerHTML='<div class="card emptyrev"><span class="stars" role="img" aria-label="No ratings yet"><span class="off">\u2605</span><span class="off">\u2605</span><span class="off">\u2605</span><span class="off">\u2605</span><span class="off">\u2605</span></span><p>No reviews yet. Bought from us or sold us cards? Be the first to share how it went.</p></div>';return}
+    if(!REVIEWS.length){el.innerHTML='<div class="card emptyrev"><span class="stars" role="img" aria-label="No ratings yet"><span class="off">\u2605</span><span class="off">\u2605</span><span class="off">\u2605</span><span class="off">\u2605</span><span class="off">\u2605</span></span><p>No reviews yet. Bought from us? Be the first to share how it went.</p></div>';return}
     var sum=0;REVIEWS.forEach(function(r){sum+=r.rating});var avg=sum/REVIEWS.length;
     el.innerHTML='<p class="avg">'+starsHtml(Math.round(avg),avg.toFixed(1)+" out of 5 stars")+'<b>'+avg.toFixed(1)+'</b> out of 5 from '+REVIEWS.length+(REVIEWS.length===1?' review':' reviews')+'</p>'
       +'<div class="tiles revs">'+REVIEWS.map(function(r){return '<article class="rev">'+starsHtml(r.rating,r.rating+" out of 5 stars")+'<p>'+esc(r.text)+'</p><small>'+esc(r.name)+(r.date?', '+esc(r.date):'')+'</small></article>'}).join("")+'</div>';
